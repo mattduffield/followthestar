@@ -427,7 +427,7 @@ dialog.sync-ask {width:min(520px,94vw);}
 	.journal .sketches {grid-template-columns:repeat(2,1fr); gap:14px 10px;}
 }
 @media (max-width:640px), (max-height:560px) {   /* phones: a compact header, and the whole journal scrolls as one (the desktop is untouched) */
-	dialog.journal {width:100vw; height:100dvh; max-width:none; border-radius:0;}
+	dialog.journal {inset:0; margin:0; width:auto; height:auto; max-width:none; border-radius:0;}   /* (pinned to the screen's edges, not 100dvh: Safari on iPhone can keep a stale height after turning the phone or closing the keyboard, and lock the scrolling) */
 	.journal .jframe {border-radius:0;}
 	.journal .jbody {overflow-y:auto; -webkit-overflow-scrolling:touch; display:block;}
 	.journal .jhead {flex-wrap:wrap; gap:8px 10px; padding:12px 14px 8px;}
@@ -598,21 +598,21 @@ dialog.sync-ask {width:min(520px,94vw);}
 
 
 	<script src="/assets/js/site.js?v=1793240524" defer></script>
-	<script src="/journey/camels.js?v=202611091420" defer></script>
-	<script src="/journey/camel-rig.js?v=202611091420" defer></script>
-	<script src="/journey/canine-rig.js?v=202611091420" defer></script>
-	<script src="/journey/art-ready.js?v=202611091420" defer></script>
-	<script src="/journey/readings.js?v=202611091420" defer></script>
-	<script src="/journey/pip.js?v=202611091420" defer></script>
-	<script src="/journey/sayings.js?v=202611091420" defer></script>
-	<script src="/journey/plan.js?v=202611091420" defer></script>
-	<script src="/journey/audio-ready.js?v=202611091420" defer></script>
-	<script src="/journey/sound.js?v=202611091420" defer></script>
-	<script src="/journey/lang/languages.js?v=202611091420" defer></script>
-	<script src="/journey/lang/ru/strings.js?v=202611091420" defer></script>
-	<script src="/journey/lang/ru/readings.js?v=202611091420" defer></script>
-	<script src="/journey/lang/ru/pip.js?v=202611091420" defer></script>
-	<script src="/journey/lang/ru/sayings.js?v=202611091420" defer></script>
-	<script src="/journey/journey.js?v=202611091420" defer></script>
+	<script src="/journey/camels.js?v=202612020819" defer></script>
+	<script src="/journey/camel-rig.js?v=202612020819" defer></script>
+	<script src="/journey/canine-rig.js?v=202612020819" defer></script>
+	<script src="/journey/art-ready.js?v=202612020819" defer></script>
+	<script src="/journey/readings.js?v=202612020819" defer></script>
+	<script src="/journey/pip.js?v=202612020819" defer></script>
+	<script src="/journey/sayings.js?v=202612020819" defer></script>
+	<script src="/journey/plan.js?v=202612020819" defer></script>
+	<script src="/journey/audio-ready.js?v=202612020819" defer></script>
+	<script src="/journey/sound.js?v=202612020819" defer></script>
+	<script src="/journey/lang/languages.js?v=202612020819" defer></script>
+	<script src="/journey/lang/ru/strings.js?v=202612020819" defer></script>
+	<script src="/journey/lang/ru/readings.js?v=202612020819" defer></script>
+	<script src="/journey/lang/ru/pip.js?v=202612020819" defer></script>
+	<script src="/journey/lang/ru/sayings.js?v=202612020819" defer></script>
+	<script src="/journey/journey.js?v=202612020819" defer></script>
 </body>
 </html>

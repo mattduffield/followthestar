@@ -4751,6 +4751,11 @@
 	new IntersectionObserver(function(entries) { visible = entries[0].isIntersecting; setRunning(visible && !document.hidden); }).observe(canvas);
 	document.addEventListener('visibilitychange', function() { setRunning(visible && !document.hidden); });
 	window.addEventListener('resize', function() { resize(); });
+	// Safari on iPhone can report a stale window size after the phone is turned or the keyboard closes, and only fix it later:
+	// measure again whenever the scene's own size really changes, and once more after a turn has settled
+	if (window.ResizeObserver) new ResizeObserver(function() { resize(); }).observe(canvas);
+	if (window.visualViewport) window.visualViewport.addEventListener('resize', function() { resize(); });
+	window.addEventListener('orientationchange', function() { setTimeout(resize, 300); setTimeout(resize, 900); });
 
 	// ----- below the scene: countdown, reading, the night, and Follow the Star itself -----
 	// the countdown and Follow the Star use the real date; the reading and the night follow the night being shown
