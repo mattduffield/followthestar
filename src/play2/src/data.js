@@ -20,6 +20,9 @@ window.FTS = {
   ],
   QUESTION_EVERY: 5,       // a Bible question after every 5th piece
   LIVES: 3, MAX_LIVES: 5,
+  // by level: 0 Little Lamb, 1 Shepherd, 2 Priest, 3 Wise Man. drag: the piece follows your finger and drops when you let go
+  // (the hardest level swings the piece instead). lives 0 = unlimited. grip: extra friction.
+  LEVELS: [{drag: true, lives: 0}, {drag: true, lives: 5}, {drag: true, lives: 3}, {drag: false, lives: 3}],
   FONT: {display: 'Merienda, Georgia, serif', body: 'Inter, Arial, sans-serif'},
   load() {
     const s = {best: 0, stars: []};

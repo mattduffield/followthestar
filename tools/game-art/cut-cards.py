@@ -28,3 +28,9 @@ for i in range(1, 9):
     im.putalpha(mask)
     p = os.path.join(OUT, f'card{i}.webp'); im.save(p, 'WEBP', quality=84, method=6)
     print(f'card{i}', os.path.getsize(p) // 1024, 'KB')
+
+# the same eight pictures, larger and square-cornered, for the picture puzzle (loaded only when the puzzle is opened)
+for i in range(1, 9):
+    im = Image.open(os.path.join(ART, f'jr-game-card-{i}.png')).convert('RGB').resize((720, 720), Image.LANCZOS)
+    p = os.path.join(OUT, f'pz{i}.webp'); im.save(p, 'WEBP', quality=82, method=6)
+    print(f'pz{i}', os.path.getsize(p) // 1024, 'KB')

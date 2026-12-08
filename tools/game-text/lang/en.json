@@ -46,9 +46,31 @@
   "streak": "{n} right in a row!",
   "harder": "Ready for a harder level?",
   "yes": "Yes, please",
-  "stay": "Stay here"
+  "stay": "Stay here",
+  "chooseGame": "Choose a game",
+  "gameStack": "Stack the Stable",
+  "gamePuzzle": "Picture Puzzle",
+  "gameMemory": "Memory Match",
+  "back": "Back",
+  "voiceOn": "Voice: on",
+  "voiceOff": "Voice: off",
+  "listen": "Listen",
+  "tryAgain": "Try again!",
+  "great": "Well done!",
+  "ruleDrag": "Drag the piece, then let go to drop it.",
+  "rule3free": "Fallen pieces don’t matter. Just keep stacking!",
+  "puzzleHint": "Drag each piece to its place.",
+  "puzzleDone": "You made the picture!",
+  "nextPicture": "Next picture",
+  "memoryHint": "Find the pictures that match.",
+  "memoryDone": "You found every pair!",
+  "moves": "{n} turns"
  },
  "levels": [
+  {
+   "name": "Little Lamb",
+   "hint": "Pictures and a voice, no reading"
+  },
   {
    "name": "Shepherd",
    "hint": "Easy questions"
@@ -487,6 +509,45 @@
     "first",
     "proud"
    ]
+  },
+  "l01": {
+   "q": "Where did Mary lay baby Jesus?"
+  },
+  "l02": {
+   "q": "What did the wise men follow?"
+  },
+  "l03": {
+   "q": "Which animal did the shepherds watch at night?"
+  },
+  "l04": {
+   "q": "What did the wise men bring to Jesus?"
+  },
+  "l05": {
+   "q": "Which picture shows the angel and the shepherds?"
+  },
+  "l06": {
+   "q": "Which picture shows baby Jesus in the manger?"
+  },
+  "l07": {
+   "q": "Which picture shows the wise men with their gifts?"
+  },
+  "l08": {
+   "q": "Which picture shows the angels singing?"
+  },
+  "l09": {
+   "q": "Which picture shows King Herod on his throne?"
+  },
+  "l10": {
+   "q": "Which picture shows the town of Bethlehem?"
+  },
+  "l11": {
+   "q": "What gives light in the night?"
+  },
+  "l12": {
+   "q": "Joseph was a carpenter. Which one is made of wood?"
+  },
+  "l13": {
+   "q": "Which picture shows Simeon holding the baby?"
   }
  }
 }

@@ -47,9 +47,31 @@
   "streak": "¡{n} seguidas!",
   "harder": "¿Listo para un nivel más difícil?",
   "yes": "Sí, por favor",
-  "stay": "Quedarme aquí"
+  "stay": "Quedarme aquí",
+  "chooseGame": "Elige un juego",
+  "gameStack": "Apila el Establo",
+  "gamePuzzle": "Rompecabezas",
+  "gameMemory": "Memoria",
+  "back": "Atrás",
+  "voiceOn": "Voz: sí",
+  "voiceOff": "Voz: no",
+  "listen": "Escuchar",
+  "tryAgain": "¡Inténtalo otra vez!",
+  "great": "¡Muy bien!",
+  "ruleDrag": "Arrastra la pieza y suéltala para dejarla caer.",
+  "rule3free": "No importa si caen piezas. ¡Sigue apilando!",
+  "puzzleHint": "Arrastra cada pieza a su lugar.",
+  "puzzleDone": "¡Armaste el dibujo!",
+  "nextPicture": "Siguiente dibujo",
+  "memoryHint": "Encuentra los dibujos que son iguales.",
+  "memoryDone": "¡Encontraste todas las parejas!",
+  "moves": "{n} turnos"
  },
  "levels": [
+  {
+   "name": "Corderito",
+   "hint": "Imágenes y voz, sin leer"
+  },
   {
    "name": "Pastor",
    "hint": "Preguntas fáciles"
@@ -488,6 +510,45 @@
     "primera",
     "orgullosa"
    ]
+  },
+  "l01": {
+   "q": "¿Dónde acostó María al niño Jesús?"
+  },
+  "l02": {
+   "q": "¿Qué siguieron los magos?"
+  },
+  "l03": {
+   "q": "¿Qué animal cuidaban los pastores de noche?"
+  },
+  "l04": {
+   "q": "¿Qué regalo trajeron los magos a Jesús?"
+  },
+  "l05": {
+   "q": "¿Qué dibujo muestra al ángel y a los pastores?"
+  },
+  "l06": {
+   "q": "¿Qué dibujo muestra al niño Jesús en el pesebre?"
+  },
+  "l07": {
+   "q": "¿Qué dibujo muestra a los magos con sus regalos?"
+  },
+  "l08": {
+   "q": "¿Qué dibujo muestra a los ángeles cantando?"
+  },
+  "l09": {
+   "q": "¿Qué dibujo muestra al rey Herodes en su trono?"
+  },
+  "l10": {
+   "q": "¿Qué dibujo muestra la ciudad de Belén?"
+  },
+  "l11": {
+   "q": "¿Qué da luz en la noche?"
+  },
+  "l12": {
+   "q": "José era carpintero. ¿Cuál es de madera?"
+  },
+  "l13": {
+   "q": "¿Qué dibujo muestra a Simeón con el niño en brazos?"
   }
  }
 }

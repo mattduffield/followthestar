@@ -25,7 +25,7 @@ class BootScene extends Phaser.Scene {
   }
 
   create() {
-    const go = () => this.scene.start('Menu');
+    const go = () => this.scene.start('Hub');
     // the title and numbers use Merienda; wait for it so the first screen isn't in the wrong font
     if (document.fonts && document.fonts.load) {
       const cyr = 'Привіт';   // the Cyrillic letters are a separate download (Kurale, under Merienda's name)

@@ -45,7 +45,27 @@
   FTS.quoted = function (s) { const q = QUOTES[FTS.lang]; return q[0] + s + q[1]; };
   FTS.refLine = function (keys) { return FTS.refText(keys) + ' \u00b7 ' + FTS.L.bibleShort; };
 
-  FTS.level = FTS.get('fts-level', 0);
-  FTS.setLevel = function (n) { FTS.level = n; FTS.set('fts-level', n); };
+  FTS.level = FTS.get('fts-level2', 1);
+  FTS.setLevel = function (n) { FTS.level = n; FTS.set('fts-level2', n); };
+
+  // ---- the voice (the phone's own speech: no downloads, works in all four languages where the phone has a voice) ----
+  FTS.voiceOn = function () { const v = FTS.get('fts-voice', null); return v === null ? FTS.level === 0 : !!v; };
+  FTS.setVoice = function (on) { FTS.set('fts-voice', !!on); if (!on) FTS.stopSpeak(); };
+  FTS.canSpeak = function () { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); };
+  FTS.stopSpeak = function () { try { if (FTS.canSpeak()) window.speechSynthesis.cancel(); } catch (e) {} };
+  // says the lines in order; force = even when the voice is switched off (the Listen button)
+  FTS.speak = function (lines, force) {
+    if (!FTS.canSpeak() || (!force && !FTS.voiceOn())) return;
+    try {
+      const synth = window.speechSynthesis; synth.cancel();
+      const loc = FTS.L.locale, code = FTS.lang, voices = synth.getVoices() || [];
+      const voice = voices.find((v) => v.lang.replace('_', '-').toLowerCase() === loc.toLowerCase()) || voices.find((v) => v.lang.toLowerCase().indexOf(code) === 0);
+      [].concat(lines).forEach((t) => {
+        const u = new SpeechSynthesisUtterance(String(t).replace(/____/g, ' ... ').replace(/[\u201c\u201d\u00ab\u00bb\u201e]/g, '').replace(/\s*\u00b7\s*/g, '. '));
+        u.lang = loc; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.05;
+        synth.speak(u);
+      });
+    } catch (e) {}
+  };
   FTS.setLang(FTS.pickLang(), false);
 })();
