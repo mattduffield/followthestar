@@ -22,6 +22,7 @@ SHEETS = {
     'jr-game-pieces-1a.png': [('hay_1', 0, 222, 114), ('hay_2', 1, 222, 114)],
     'jr-game-pieces-1.png':  [('beam_1', 2, 354, 52), ('beam_2', 3, 354, 52)],
     'jr-game-pieces-2a.png': [('stone_1', 0, 170, 150, 0.835), ('stone_2', 1, 170, 160, 0.86), ('manger_1', 2, 300, 150), ('jar_1', 3, 130, 130)],
+    'jr-game-pieces-4-redo.png': [('gift_1', 0, 125, 120), ('gift_2', 1, 140, 125), ('gift_3', 2, 90, 125)],
     'jr-game-pieces-3a.png': [('lamb_1', 0, 190, 130), ('lamb_2', 1, 190, 130), ('lantern_1', 2, 80, 130), ('lantern_2', 4, 80, 130)],
 }
 ROW_TOL = 250

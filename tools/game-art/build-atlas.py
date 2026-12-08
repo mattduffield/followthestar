@@ -120,7 +120,7 @@ def extrude(im):
     return out
 
 def pack(src, out):
-    files = sorted(f for f in os.listdir(src) if f.lower().endswith('.png'))
+    files = sorted(f for f in os.listdir(src) if f.lower().endswith('.png') and not f.startswith('_'))   # _preview.png is for looking at, not for packing
     if not files: sys.exit('no PNGs in ' + src)
     items = [(os.path.splitext(f)[0], Image.open(os.path.join(src, f)).convert('RGBA')) for f in files]
     items.sort(key=lambda t: (-t[1].height, t[0]))

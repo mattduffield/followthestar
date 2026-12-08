@@ -140,89 +140,69 @@
     "h": 121
    }
   },
-  "jar_1": {
+  "gift_3": {
    "frame": {
     "x": 1037,
     "y": 2,
-    "w": 130,
-    "h": 116
+    "w": 90,
+    "h": 119
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 130,
-    "h": 116
+    "w": 90,
+    "h": 119
    },
    "sourceSize": {
-    "w": 130,
-    "h": 116
-   }
-  },
-  "gift_1": {
-   "frame": {
-    "x": 1171,
-    "y": 2,
-    "w": 114,
-    "h": 114
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 114,
-    "h": 114
-   },
-   "sourceSize": {
-    "w": 114,
-    "h": 114
+    "w": 90,
+    "h": 119
    }
   },
   "gift_2": {
    "frame": {
-    "x": 1289,
+    "x": 1131,
     "y": 2,
-    "w": 114,
-    "h": 114
+    "w": 140,
+    "h": 117
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 114,
-    "h": 114
+    "w": 140,
+    "h": 117
    },
    "sourceSize": {
-    "w": 114,
-    "h": 114
+    "w": 140,
+    "h": 117
    }
   },
-  "gift_3": {
+  "jar_1": {
    "frame": {
-    "x": 1407,
+    "x": 1275,
     "y": 2,
-    "w": 114,
-    "h": 114
+    "w": 130,
+    "h": 116
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 114,
-    "h": 114
+    "w": 130,
+    "h": 116
    },
    "sourceSize": {
-    "w": 114,
-    "h": 114
+    "w": 130,
+    "h": 116
    }
   },
   "hay_1": {
    "frame": {
-    "x": 1525,
+    "x": 1409,
     "y": 2,
     "w": 197,
     "h": 114
@@ -242,7 +222,7 @@
   },
   "hay_2": {
    "frame": {
-    "x": 1726,
+    "x": 1610,
     "y": 2,
     "w": 196,
     "h": 114
@@ -258,6 +238,26 @@
    "sourceSize": {
     "w": 196,
     "h": 114
+   }
+  },
+  "gift_1": {
+   "frame": {
+    "x": 1810,
+    "y": 2,
+    "w": 125,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 125,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 125,
+    "h": 111
    }
   },
   "beam_1": {
