@@ -7,6 +7,8 @@ class HubScene extends Phaser.Scene {
     GameScene.makeSky(this).set(0, 0);
     this.add.image(W - 150, 120, 'cloud2').setScale(0.6).setAlpha(0.85).setDepth(-45);
     this.add.image(W / 2, H, 'hillsFar').setOrigin(0.5, 1).setDepth(-50);
+    // back to the website (an app on a phone's home screen has no address bar or back button)
+    ui.backButton(this, () => { location.href = FTS.lang === 'en' ? '/' : '/' + FTS.lang + '/'; });
     this.add.text(W / 2, 170, 'Follow the Star', {fontFamily: F.display, fontSize: '92px', fontStyle: 'bold', color: '#ffdb59'}).setOrigin(0.5);
     this.add.text(W / 2, 285, FTS.t('chooseGame'), {fontFamily: F.display, fontSize: '46px', color: '#e8e6ff'}).setOrigin(0.5);
 
