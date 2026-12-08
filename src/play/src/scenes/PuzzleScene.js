@@ -60,6 +60,7 @@ class PuzzleScene extends Phaser.Scene {
         o.disableInteractive(); o.setDepth(3);
         this.tweens.add({targets: o, x: tx, y: ty, duration: 120, ease: 'Sine.out'});
         if (navigator.vibrate) navigator.vibrate(12);
+        FTS.sfx.snap();
         this.locked++; this.count.setText(this.locked + ' / ' + this.total);
         if (this.locked === this.total) this.time.delayedCall(350, () => this.win());
       } else { o.setDepth(5); o.x = Phaser.Math.Clamp(o.x, cs / 2, W - cs / 2); o.y = Phaser.Math.Clamp(o.y, 200, H - cs / 2); }
@@ -72,6 +73,7 @@ class PuzzleScene extends Phaser.Scene {
     this.ghost.setAlpha(1);
     const done = FTS.get('fts-puzzles', []); if (done.indexOf(this.pic) < 0) { done.push(this.pic); FTS.set('fts-puzzles', done); }
     if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+    FTS.sfx.win();
     for (let i = 0; i < 26; i++) {      // a burst of little stars
       const s = this.add.image(W / 2, 700, 'star').setScale(0.14).setDepth(30);
       const a = Phaser.Math.FloatBetween(0, Math.PI * 2), d = Phaser.Math.Between(240, 520);

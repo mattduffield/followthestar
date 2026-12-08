@@ -5,7 +5,7 @@
   python3 tools/game-art/build-atlas.py pack SRC_DIR [OUT_DIR] # pack SRC_DIR/*.png into the atlas
 
 SRC_DIR holds one trimmed PNG per sprite, named like the frame: hay_1.png, lamb_2.png ...
-OUT_DIR (default src/play2/assets) gets:
+OUT_DIR (default src/play/assets) gets:
   pieces.png        the atlas image (<= 2048 wide, 2px padding, edge pixels repeated)
   pieces.json       Phaser "JSON Hash" atlas
   shapes.json       physics outline per frame: convex, <= 8 points, pixels from the frame's top-left
@@ -162,4 +162,4 @@ def pack(src, out):
 if __name__ == '__main__':
     if len(sys.argv) < 3 or sys.argv[1] not in ('placeholder', 'pack'): sys.exit(__doc__)
     if sys.argv[1] == 'placeholder': placeholder(sys.argv[2])
-    else: pack(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'src/play2/assets')
+    else: pack(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'src/play/assets')

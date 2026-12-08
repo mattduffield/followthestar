@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stack the Stable: cut Pip out of the Firefly sheet into a 3 x 2 spritesheet of 256 x 256 frames.
 
-  ~/.fts-art-venv/bin/python tools/game-art/cut-pip.py [OUT_DIR]     (default src/play2/assets)
+  ~/.fts-art-venv/bin/python tools/game-art/cut-pip.py [OUT_DIR]     (default src/play/assets)
 
 Frames (left to right, top to bottom): 0 stand (delighted), 1 cheer, 2 oops, 3 wave, 4 sit and look up, 5 laugh.
 Every frame uses the same scale (the tallest pose, the cheer, is 232 px) and the feet stand on y = 240.
@@ -12,7 +12,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ART = os.path.expanduser('~/Documents/followthestar-art/firefly')
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play2/assets'
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play/assets'
 SHEET = 'jr-game-pip-2.png'
 F, FEET, TALL = 256, 240, 232
 # (cell column 0-3, row 0-1, flip to face right?)

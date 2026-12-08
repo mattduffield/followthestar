@@ -25,23 +25,28 @@ class HubScene extends Phaser.Scene {
       const hint = this.add.text(430, nm.y + nm.height / 2 + 14, t.hint, {fontFamily: F.body, fontSize: '28px', color: '#dcdcf8', wordWrap: {width: 520}}).setOrigin(0, 0);
       ui.fit(hint, 90, 20);
       const hit = this.add.rectangle(W / 2, y + h / 2, W - 180, h, 0xffffff, 0.001).setInteractive({useHandCursor: true});
-      hit.on('pointerdown', () => { this.tweens.add({targets: [g, icon], alpha: 0.6, duration: 80, yoyo: true, onComplete: () => this.scene.start(t.go)}); });
+      hit.on('pointerdown', () => { FTS.sfx.tap(); this.tweens.add({targets: [g, icon], alpha: 0.6, duration: 80, yoyo: true, onComplete: () => this.scene.start(t.go)}); });
     });
 
     ui.levelRow(this, 1390, () => this.scene.restart());
-    // the voice
-    if (FTS.canSpeak()) {
-      const on = FTS.voiceOn(), lab = FTS.t(on ? 'voiceOn' : 'voiceOff');
-      const t = this.add.text(W / 2, 1668, lab, {fontFamily: F.body, fontSize: '36px', fontStyle: 'bold', color: on ? '#2b1a08' : '#fff5dc'}).setOrigin(0.5);
-      const w = t.width + 130, bg = this.add.graphics();
-      bg.fillStyle(on ? 0xffdb59 : 0x0b0d2c, on ? 1 : 0.6).fillRoundedRect(W / 2 - w / 2, 1624, w, 88, 44); bg.lineStyle(4, 0xffdb59, 0.9).strokeRoundedRect(W / 2 - w / 2, 1624, w, 88, 44);
-      t.x = W / 2 + 36;
-      this.add.existing(ui.speaker(this, W / 2 - w / 2 + 56, 1668, () => {}, 5).setScale(0.7).disableInteractive());
-      this.add.rectangle(W / 2, 1668, w, 88, 0xffffff, 0.001).setInteractive({useHandCursor: true}).on('pointerdown', () => { FTS.setVoice(!on); if (!on) FTS.speak(FTS.t('great'), true); this.scene.restart(); });
-      t.setDepth(6);
-    }
-    const pip = this.add.sprite(130, 1790, 'pip', 0).setOrigin(0.5, 240 / 256).setScale(0.7);
-    this.tweens.add({targets: pip, scaleY: 0.73, scaleX: 0.68, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut'});
+    // the voice and the sound: two pills
+    const pill = (cx, label, on, fn, icon) => {
+      const t = this.add.text(0, 0, label, {fontFamily: F.body, fontSize: '34px', fontStyle: 'bold', color: on ? '#2b1a08' : '#fff5dc'}).setOrigin(0.5).setDepth(6);
+      let px = 34; while (t.width > 290 && px > 20) { px -= 2; t.setFontSize(px); }
+      const w = 460, bg = this.add.graphics();
+      bg.fillStyle(on ? 0xffdb59 : 0x0b0d2c, on ? 1 : 0.6).fillRoundedRect(cx - w / 2, 1624, w, 88, 44); bg.lineStyle(4, 0xffdb59, 0.9).strokeRoundedRect(cx - w / 2, 1624, w, 88, 44);
+      t.setPosition(cx + 30, 1668);
+      icon(cx - w / 2 + 56, 1668);
+      this.add.rectangle(cx, 1668, w, 88, 0xffffff, 0.001).setInteractive({useHandCursor: true}).on('pointerdown', fn);
+    };
+    const speakerIcon = (x, y) => ui.speaker(this, x, y, () => {}, 5).setScale(0.7).disableInteractive();
+    const noteIcon = (x, y) => { const g = this.add.graphics().setDepth(5); g.fillStyle(0x8a4a1c, 1).fillCircle(x, y, 32); g.lineStyle(4, 0xffdb59, 1).strokeCircle(x, y, 32); g.fillStyle(0xfff5dc, 1).fillCircle(x - 6, y + 11, 8).fillRect(x - 0, y - 16, 4, 28).fillRect(x, y - 16, 13, 5); };
+    const vOn = FTS.voiceOn(), sOn = FTS.sfx.on();
+    const both = FTS.canSpeak();
+    if (both) pill(W / 2 - 250, FTS.t(vOn ? 'voiceOn' : 'voiceOff'), vOn, () => { FTS.setVoice(!vOn); if (!vOn) FTS.speak(FTS.t('great'), true); this.scene.restart(); }, speakerIcon);
+    pill(both ? W / 2 + 250 : W / 2, FTS.t(sOn ? 'soundOn' : 'soundOff'), sOn, () => { FTS.sfx.set(!sOn); if (!sOn) FTS.sfx.good(); this.scene.restart(); }, noteIcon);
+    const pip = this.add.sprite(78, 1902, 'pip', 0).setOrigin(0.5, 240 / 256).setScale(0.5);
+    this.tweens.add({targets: pip, scaleY: 0.52, scaleX: 0.49, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut'});
     ui.langRow(this, 1830, () => this.scene.restart());
   }
 

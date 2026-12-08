@@ -65,7 +65,9 @@
   "nextPicture": "Siguiente dibujo",
   "memoryHint": "Encuentra los dibujos que son iguales.",
   "memoryDone": "¡Encontraste todas las parejas!",
-  "moves": "{n} turnos"
+  "moves": "{n} turnos",
+  "soundOn": "Sonido: sí",
+  "soundOff": "Sonido: no"
  },
  "levels": [
   {

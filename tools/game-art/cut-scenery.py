@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stack the Stable: cut the ground pictures out of their white backgrounds (WebP with transparency).
 
-  ~/.fts-art-venv/bin/python tools/game-art/cut-scenery.py [OUT_DIR]     (default src/play2/assets)
+  ~/.fts-art-venv/bin/python tools/game-art/cut-scenery.py [OUT_DIR]     (default src/play/assets)
 
 hills-far.webp, hills-near.webp  1080 wide strips (the far ones are solid at the bottom edge)
 stable.webp                      the stable that stands behind the tower
@@ -14,7 +14,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ART = os.path.expanduser('~/Documents/followthestar-art/firefly')
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play2/assets'
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play/assets'
 os.makedirs(OUT, exist_ok=True)
 
 # name, source, tolerance for "this is the white background", final width, keep the bottom edge solid (touches the image edge)?, drop pale shadow?

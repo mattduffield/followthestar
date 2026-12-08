@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stack the Stable: cut the parchment (verse card) and the plaque (button) out of their sheets (WebP with transparency).
 
-  ~/.fts-art-venv/bin/python tools/game-art/cut-ui.py [OUT_DIR]     (default src/play2/assets)
+  ~/.fts-art-venv/bin/python tools/game-art/cut-ui.py [OUT_DIR]     (default src/play/assets)
 
 Both are the only coloured things on their sheet (the shadows Firefly adds are grey), so the cut keeps what has colour.
 Writes parchment.webp (about 880 wide) and plaque.webp (520 wide); preview in /tmp/ui-preview.png.
@@ -12,7 +12,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ART = os.path.expanduser('~/Documents/followthestar-art/firefly')
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play2/assets'
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play/assets'
 os.makedirs(OUT, exist_ok=True)
 
 def cut(src, sat_min, width, name):

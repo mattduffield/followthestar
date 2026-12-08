@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stack the Stable: the eight verse pictures, shrunk to 400 x 400 with rounded corners and a thin brown frame (WebP).
 
-  ~/.fts-art-venv/bin/python tools/game-art/cut-cards.py [OUT_DIR]     (default src/play2/assets)
+  ~/.fts-art-venv/bin/python tools/game-art/cut-cards.py [OUT_DIR]     (default src/play/assets)
 
 card1.webp .. card8.webp, from jr-game-card-1.png .. -8.png (one picture for each star, in the order of the STARS list).
 """
@@ -9,7 +9,7 @@ import os, sys
 from PIL import Image, ImageDraw
 
 ART = os.path.expanduser('~/Documents/followthestar-art/firefly')
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play2/assets'
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play/assets'
 os.makedirs(OUT, exist_ok=True)
 S, R, B = 400, 36, 6          # size, corner radius, frame width
 SS = 4                         # draw the mask 4x bigger and shrink it, so the corners are smooth

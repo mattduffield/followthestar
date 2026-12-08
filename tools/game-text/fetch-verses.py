@@ -7,7 +7,7 @@ en  King James Version                       api.getbible.net (kjv)
 es  Reina-Valera 1960                        BibleGateway (the same source and permission as The Journey)
 ru  Синодальный перевод (public domain)      api.getbible.net (synodal)
 uk  Переклад Івана Огієнка                    api.getbible.net (ukrogienko); its numbering differs for Isaiah 9:6 and Micah 5:2 (see UK_NUM)
-Keys are the English reference of a single verse: "Luke 2:7". build-content.py turns this into src/play2/src/content.js.
+Keys are the English reference of a single verse: "Luke 2:7". build-content.py turns this into src/play/src/content.js.
 """
 import json, os, re, html, sys, time, urllib.request, urllib.parse
 

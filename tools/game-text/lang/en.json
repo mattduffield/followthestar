@@ -64,7 +64,9 @@
   "nextPicture": "Next picture",
   "memoryHint": "Find the pictures that match.",
   "memoryDone": "You found every pair!",
-  "moves": "{n} turns"
+  "moves": "{n} turns",
+  "soundOn": "Sound: on",
+  "soundOff": "Sound: off"
  },
  "levels": [
   {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stack the Stable: cut the four clouds and the star out of their white backgrounds (WebP with transparency).
 
-  ~/.fts-art-venv/bin/python tools/game-art/cut-extras.py [OUT_DIR]     (default src/play2/assets)
+  ~/.fts-art-venv/bin/python tools/game-art/cut-extras.py [OUT_DIR]     (default src/play/assets)
 
 cloud1..cloud4.webp (about 420 wide), star.webp (192 x 192). The soft grey shadows Firefly draws beside them are dropped.
 Preview on a dark sky: /tmp/extras-preview.png
@@ -12,7 +12,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ART = os.path.expanduser('~/Documents/followthestar-art/firefly')
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play2/assets'
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play/assets'
 os.makedirs(OUT, exist_ok=True)
 
 def load(name):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stack the Stable: turn the Firefly skies and star layers into the small files the game loads.
 
-  ~/.fts-art-venv/bin/python tools/game-art/cut-sky.py [OUT_DIR]     (default src/play2/assets)
+  ~/.fts-art-venv/bin/python tools/game-art/cut-sky.py [OUT_DIR]     (default src/play/assets)
 
 sky1..sky4.jpg   720 x 1280, a soft gradient each (the game cross-fades them as the tower climbs)
 stars1.jpg, stars2.jpg   1080 x 1388 star fields on black (the game adds them over the sky and drifts them)
@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 ART = os.path.expanduser('~/Documents/followthestar-art/firefly')
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play2/assets'
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'src/play/assets'
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(7)
 

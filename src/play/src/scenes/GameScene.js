@@ -49,7 +49,7 @@ class GameScene extends Phaser.Scene {
     // a steadier simulation: more solving passes per step, so stacked pieces rest instead of creeping and sliding
     const eng = this.matter.world.engine;
     eng.positionIterations = 12; eng.velocityIterations = 8; eng.constraintIterations = 4;
-    this.matter.world.on('collisionstart', (ev) => ev.pairs.forEach((pr) => [pr.bodyA, pr.bodyB].forEach((bd) => { if (bd.gameObject && bd.gameObject.setData) bd.gameObject.setData('touched', true); })));
+    this.matter.world.on('collisionstart', (ev) => ev.pairs.forEach((pr) => [pr.bodyA, pr.bodyB].forEach((bd) => { if (bd.gameObject && bd.gameObject.setData) { if (!bd.gameObject.getData('touched') && this.bodies.some((b) => b.sp === bd.gameObject)) FTS.sfx.land(ev.pairs[0] ? Math.abs(bd.velocity.y) : 3); bd.gameObject.setData('touched', true); } })));
     this.cameras.main.setBounds(-2000, -100000, 4000, 100000 + FTS.H + 600);
 
     this.sky = GameScene.makeSky(this);
@@ -197,7 +197,7 @@ class GameScene extends Phaser.Scene {
   drop() {
     if (this.over || this.modal || !this.held || this.dropping) return;
     const h = this.held, ang = this.angle * 90;
-    this.lastX = h.x; this.dragging = false;
+    this.lastX = h.x; this.dragging = false; FTS.sfx.drop();
     const verts = this.shapes[this.frame].map(([x, y]) => ({x, y}));
     const sp = this.matter.add.sprite(h.x, h.y, 'pieces', this.frame, {
       shape: {type: 'fromVerts', verts},
@@ -230,6 +230,7 @@ class GameScene extends Phaser.Scene {
     this.pipReact(1, true);
     this.drawStarMarker();
     if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+    FTS.sfx.star();
     this.openModal();   // the verse card: the game waits while it is read
     FTS.ui.verseCard(this, i, FTS.t('keepStacking'), (parts) => this.closeModal(parts));
   }
@@ -298,6 +299,7 @@ class GameScene extends Phaser.Scene {
       if (done) return;
       const good = order[slot] === 0;
       if (navigator.vibrate) navigator.vibrate(good ? [10, 30, 10] : 30);
+      if (good) FTS.sfx.good(); else FTS.sfx.bad();
       if (pic && !good) {                       // Little Lamb: try again, nothing is lost
         missed = true; buttons[slot].mark(false); buttons[slot].shake(); FTS.speak(FTS.t('tryAgain'));
         return;
@@ -386,7 +388,7 @@ class GameScene extends Phaser.Scene {
         this.lastLoss = this.time.now;
         this.lives--;
         this.setLives();
-        this.cameras.main.shake(180, 0.004);
+        this.cameras.main.shake(180, 0.004); FTS.sfx.fall();
         this.pipReact(2, false);
         if (navigator.vibrate) navigator.vibrate(40);
         if (this.lives <= 0) { this.over = true; this.time.delayedCall(500, () => { this.over = false; this.gameOver(); }); return; }

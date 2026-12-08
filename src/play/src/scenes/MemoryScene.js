@@ -54,6 +54,7 @@ class MemoryScene extends Phaser.Scene {
   tap(card) {
     if (this.busy || card.up || card.matched) return;
     if (navigator.vibrate) navigator.vibrate(8);
+    FTS.sfx.flip();
     if (!this.first) { this.first = card; this.flip(card, true); return; }
     const a = this.first; this.first = null; this.busy = true; this.moves++;
     this.movesTxt.setText(FTS.t('moves', {n: this.moves}));
@@ -65,6 +66,7 @@ class MemoryScene extends Phaser.Scene {
         const cap = m ? FTS.L.stars[+m[1] - 1] : (a.face === 'star' ? '★' : FTS.L.pieces.lamb);
         this.caption.setText(cap); FTS.speak(cap);
         if (navigator.vibrate) navigator.vibrate([10, 30, 10]);
+        FTS.sfx.match();
         this.busy = false;
         if (this.found === this.pairs) this.time.delayedCall(900, () => this.win());
       } else {
@@ -77,7 +79,7 @@ class MemoryScene extends Phaser.Scene {
     const W = FTS.W, ui = FTS.ui, key = 'fts-mem-' + FTS.level, best = FTS.get(key, 0);
     if (!best || this.moves < best) FTS.set(key, this.moves);
     const bestNow = Math.min(best || 1e9, this.moves);
-    FTS.speak(FTS.t('memoryDone'));
+    FTS.sfx.win(); FTS.speak(FTS.t('memoryDone'));
     this.add.rectangle(0, 0, W, FTS.H, 0x02030f, 0.62).setOrigin(0).setDepth(89).setInteractive();
     const pc = ui.parchment(this, W / 2, 840, 0.95), y0 = pc.inner(0.215) + 80;
     const head = ui.text(this, W / 2, y0, FTS.t('memoryDone'), {style: {fontSize: '54px', fontStyle: 'bold', wordWrap: {width: 620}}}); ui.fit(head, 150, 30);

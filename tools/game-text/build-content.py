@@ -5,19 +5,19 @@
 
 Reads   tools/game-text/lang/{en,es,ru,uk}.json   every word of the game in that language (a translator edits these)
         tools/game-text/verses.json                the Bible verses (python3 tools/game-text/fetch-verses.py)
-Writes  src/play2/src/questions.js                 which verse(s) go with each question (the same in every language)
-        src/play2/src/lang/xx.js                   one file per language
+Writes  src/play/src/questions.js                 which verse(s) go with each question (the same in every language)
+        src/play/src/lang/xx.js                   one file per language
 
 Checks (stops with a list of problems):
   * every language has every question, with the same number of answers
   * a "finish the verse" question, with its right word put back, is really a piece of that language's verse
   * the {n}, {m}, {h} places in the interface text are the same in every language
-Never edit src/play2/src/lang/*.js by hand.
+Never edit src/play/src/lang/*.js by hand.
 """
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', '..', 'src', 'play2', 'src')
+OUT = os.path.join(HERE, '..', '..', 'src', 'play', 'src')
 CODES = ['en', 'es', 'ru', 'uk']
 TIERS = {'l': 0, 's': 1, 'p': 2, 'w': 3}   # Little Lamb (pictures), Shepherd, Priest, Wise Man
 
