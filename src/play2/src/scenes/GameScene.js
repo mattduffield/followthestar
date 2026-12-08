@@ -58,7 +58,7 @@ class GameScene extends Phaser.Scene {
 
     // Pip stands beside the platform and reacts; he scrolls away as the tower climbs
     this.pip = this.add.sprite(W / 2 + 390, PLAT_Y + 30, 'pip', 4).setOrigin(0.5, 240 / 256).setDepth(2).setFlipX(true);
-    this.matter.add.rectangle(W / 2, PLAT_Y + 60, 552, 120, {isStatic: true, friction: 1, label: 'platform'});
+    this.matter.add.rectangle(W / 2, PLAT_Y + 60, 560, 120, {isStatic: true, friction: 1, label: 'platform'});
 
     this.spawnHeld();
     this.camY = 0;
@@ -66,10 +66,17 @@ class GameScene extends Phaser.Scene {
   }
 
   // ---------- drawing (stand-ins until the Firefly art arrives) ----------
+  // The ground: far and near hills that drift slower than the tower (so they feel distant), the stable behind the stack,
+  // and the platform the first piece lands on. The pieces rest on PLAT_Y, which is the middle of the platform's planks.
   drawPlatform() {
-    const g = this.add.graphics().setDepth(1);
-    g.fillStyle(0x4a2e18).fillRoundedRect(540 - 276, PLAT_Y, 552, 150, 20);
-    g.fillStyle(0x7a5230).fillRoundedRect(540 - 276, PLAT_Y, 552, 26, {tl: 20, tr: 20, bl: 0, br: 0});
+    const W = FTS.W;
+    const fill = this.textures.getPixel(540, 320, 'hillsFar');   // the dark purple at the bottom of the far hills continues below them
+    this.hills = [];
+    this.add.rectangle(0, PLAT_Y + 150, W, 1000, Phaser.Display.Color.GetColor(fill.red, fill.green, fill.blue)).setOrigin(0, 0).setScrollFactor(0, 0.18).setDepth(-60);
+    this.hills.push(this.add.image(W / 2, PLAT_Y + 160, 'hillsFar').setOrigin(0.5, 1).setScrollFactor(0, 0.18).setDepth(-50));
+    this.hills.push(this.add.image(W / 2, PLAT_Y + 25, 'hillsNear').setOrigin(0.5, 1).setScrollFactor(0, 0.35).setDepth(-40));
+    this.stable = this.add.image(W / 2, PLAT_Y - 38, 'stable').setOrigin(0.5, 1).setDepth(0);
+    this.add.image(W / 2, PLAT_Y - 55, 'platform').setOrigin(0.5, 0).setDepth(1);
   }
 
   drawStarMarker() {
@@ -244,6 +251,8 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.scrollY = this.camY;
     this.skyP += ((this.runH / FTS.STARS[FTS.STARS.length - 1].h) - this.skyP) * Math.min(1, delta / 1500);
     this.sky.set(this.skyP, this.camY);
+    const dim = Math.round(255 - 95 * Phaser.Math.Clamp(this.skyP * 1.6, 0, 1));
+    this.hills.forEach((h) => h.setTint(Phaser.Display.Color.GetColor(dim, dim, Math.min(255, dim + 20))));
 
     // the held piece swings above the tower
     if (this.held) {

@@ -12,6 +12,10 @@ class BootScene extends Phaser.Scene {
     for (let i = 1; i <= 4; i++) this.load.image('sky' + i, 'assets/sky' + i + '.jpg');
     this.load.image('stars1', 'assets/stars1.jpg');
     this.load.image('stars2', 'assets/stars2.jpg');
+    this.load.image('platform', 'assets/platform.webp');
+    this.load.image('stable', 'assets/stable.webp');
+    this.load.image('hillsFar', 'assets/hills-far.webp');
+    this.load.image('hillsNear', 'assets/hills-near.webp');
     this.load.json('shapes', 'assets/shapes.json');
   }
 
