@@ -126,13 +126,17 @@ class GameScene extends Phaser.Scene {
 
   buildHud() {
     const W = FTS.W, F = FTS.FONT, f = (px, c, w = 'bold', fam = F.display) => ({fontFamily: fam, fontSize: px + 'px', fontStyle: w, color: c});
-    const fix = (o) => { o.setScrollFactor(0).setDepth(60); if (o.setShadow) o.setShadow(0, 3, '#000000', 8, false, true); return o; };
-    fix(this.add.text(40, 36, FTS.t('height'), f(26, '#f4d18b', 'bold', F.body)));
-    this.hTxt = fix(this.add.text(40, 66, '0', f(110, '#ffdb59')));
-    this.bTxt = fix(this.add.text(40, 206, FTS.t('best', {n: this.save.best}), f(34, '#cfd3f5', 'normal', F.body)));
-    this.triesLabel = fix(this.add.text(W - 40, 36, FTS.t('tries'), f(26, '#f4d18b', 'bold', F.body))).setOrigin(1, 0);
-    this.lTxt = fix(this.add.text(W - 40, 70, '', f(80, '#ffdb59', 'bold', F.body))).setOrigin(1, 0);
-    this.steadyTxt = fix(this.add.text(W - 40, 168, '', f(30, '#9fe6a0', 'bold', F.body))).setOrigin(1, 0);
+    const fix = (o) => { o.setScrollFactor(0).setDepth(60); if (o.setShadow) o.setShadow(0, 3, '#000000', 6, false, true); return o; };
+    // the numbers sit on dark panels so they can be read against any sky
+    const panel = (x, y, w, h) => { const g = this.add.graphics().setScrollFactor(0).setDepth(59); g.fillStyle(0x050818, 0.78).fillRoundedRect(x, y, w, h, 26); g.lineStyle(3, 0xffdb59, 0.55).strokeRoundedRect(x, y, w, h, 26); return g; };
+    panel(20, 20, 330, 250);
+    fix(this.add.text(48, 38, FTS.t('height'), f(26, '#f4d18b', 'bold', F.body)));
+    this.hTxt = fix(this.add.text(48, 66, '0', f(116, '#ffe680'))); this.hTxt.setStroke('#2a1a00', 8);
+    this.bTxt = fix(this.add.text(48, 206, FTS.t('best', {n: this.save.best}), f(34, '#e6e8ff', 'normal', F.body)));
+    this.triesPanel = panel(W - 20 - 400, 20, 400, 216);
+    this.triesLabel = fix(this.add.text(W - 48, 38, FTS.t('tries'), f(26, '#f4d18b', 'bold', F.body))).setOrigin(1, 0);
+    this.lTxt = fix(this.add.text(W - 48, 72, '', f(76, '#ffe680', 'bold', F.body))).setOrigin(1, 0);
+    this.steadyTxt = fix(this.add.text(W - 48, 168, '', f(32, '#9fe6a0', 'bold', F.body))).setOrigin(1, 0);
     this.vBox = fix(this.add.rectangle(36, FTS.H - 250, W - 72, 214, 0x070b22, 0.8).setOrigin(0).setStrokeStyle(3, 0xffdb59, 0.35));
     this.vTitle = fix(this.add.text(64, FTS.H - 236, '', f(30, '#ffdb59', 'bold', F.body)));
     this.vTxt = fix(this.add.text(64, FTS.H - 194, '', {...f(36, '#e8e6ff', 'normal', F.body), wordWrap: {width: W - 130}, lineSpacing: 6}));
@@ -142,6 +146,7 @@ class GameScene extends Phaser.Scene {
     const n = Math.max(0, this.lives);
     this.lTxt.setText(this.unlimited ? '' : '★'.repeat(n) + '☆'.repeat(Math.max(0, this.maxLives - n)));
     if (this.triesLabel) this.triesLabel.setVisible(!this.unlimited);
+    if (this.triesPanel) this.triesPanel.setVisible(!this.unlimited || this.steady > 0);
     this.steadyTxt.setText(this.steady > 0 ? FTS.t('steady', {n: this.steady}) : '');
   }
 
@@ -311,6 +316,7 @@ class GameScene extends Phaser.Scene {
     };
     const feedback = (good) => {
       qt.destroy(); buttons.forEach((b) => b.c.destroy());
+      kick.y = y0 - 4;
       const head = add(ui.text(this, W / 2, y0 + 70, good ? (pic ? FTS.t('great') : FTS.t('correct')) : FTS.t('notQuite'), {style: {fontSize: '64px', fontStyle: 'bold', color: good ? '#2f6b2f' : '#8a3a1c', wordWrap: {width: 740}}}));
       let yy = head.y + head.height + 30;
       const go = () => this.closeModal(parts);
@@ -343,7 +349,7 @@ class GameScene extends Phaser.Scene {
       FTS.speak(spoken);
       if (FTS.canSpeak()) add(ui.speaker(this, W / 2 + 305, pc.top + pc.h * 0.30, () => FTS.speak(spoken, true)));
       { const texts = parts.filter((o) => o.type === 'Text' && o !== kick && o.depth === 92); const bot = Math.max(...texts.map((o) => o.y + o.height));
-        const shift = Math.max(0, (pc.h * 0.56 - (bot - (y0 + 40))) / 2) - 10; texts.forEach((o) => { o.y += shift; }); }
+        const top = Math.min(...texts.map((o) => o.y)), shift = Math.max(Math.max(0, (pc.h * 0.56 - (bot - (y0 + 40))) / 2) - 10, kick.y + kick.height + 28 - top); texts.forEach((o) => { o.y += shift; }); }
       if (harder) {
         add(ui.plaque(this, W / 2 - 262, pc.top + pc.h + 150, FTS.t('yes'), () => { FTS.setLevel(this.level + 1); this.level = FTS.level; this.cfg = FTS.LEVELS[this.level]; go(); }).setScale(0.96));
         add(ui.plaque(this, W / 2 + 262, pc.top + pc.h + 150, FTS.t('stay'), go).setScale(0.96));
