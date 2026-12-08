@@ -8,21 +8,23 @@ const LIVES = 3;
 class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
-  // the sky: a tall gradient that darkens as you climb. Art (the Firefly sky bands) replaces this later.
-  static drawSky(scene, h) {
-    if (!scene.textures.exists('skygrad')) {
-      const c = scene.textures.createCanvas('skygrad', 8, 1920), g = c.getContext();
-      const gr = g.createLinearGradient(0, 0, 0, 1920);
-      gr.addColorStop(0, '#050a24'); gr.addColorStop(0.55, '#1b2559'); gr.addColorStop(1, '#6a4a7a');
-      g.fillStyle = gr; g.fillRect(0, 0, 8, 1920); c.refresh();
-    }
-    const sky = scene.add.image(0, 0, 'skygrad').setOrigin(0).setDisplaySize(FTS.W, FTS.H).setScrollFactor(0).setDepth(-100);
-    const rnd = new Phaser.Math.RandomDataGenerator(['fts']);
-    for (let i = 0; i < 70; i++) {
-      scene.add.circle(rnd.between(10, FTS.W - 10), rnd.between(10, 1500), rnd.pick([2, 3, 4]), 0xffffff, rnd.realInRange(0.35, 0.9))
-        .setScrollFactor(0).setDepth(-99);
-    }
-    return sky;
+  // The sky: four gradients fixed to the screen that cross-fade as the tower climbs (dusk, night, deep night, golden glow),
+  // with two star fields added over them that drift slowly. p is 0 at the bottom and 1 at the last star.
+  static makeSky(scene) {
+    const skies = [1, 2, 3, 4].map((n) => scene.add.image(FTS.W / 2, FTS.H / 2, 'sky' + n).setDisplaySize(FTS.W, FTS.H).setScrollFactor(0).setDepth(-100 + n * 0.1));
+    const dust = scene.add.tileSprite(0, 0, FTS.W, FTS.H, 'stars2').setOrigin(0).setScrollFactor(0).setDepth(-98).setBlendMode(Phaser.BlendModes.ADD);
+    const big = scene.add.tileSprite(0, 0, FTS.W, FTS.H, 'stars1').setOrigin(0).setScrollFactor(0).setDepth(-97).setBlendMode(Phaser.BlendModes.ADD);
+    const pulse = {k: 0.6};
+    scene.tweens.add({targets: pulse, k: 1, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut'});
+    return {
+      set(p, scroll) {
+        const u = Phaser.Math.Clamp(p, 0, 1) * 3;
+        skies.forEach((im, i) => im.setAlpha(Math.max(0, 1 - Math.abs(u - i))));
+        const night = (0.04 + 0.42 * Phaser.Math.Clamp((p - 0.1) / 0.5, 0, 1)) * (1 - 0.8 * Phaser.Math.Clamp((p - 0.7) / 0.3, 0, 1));   // the stars come out as it gets dark and thin out in the golden glow
+        dust.setAlpha(night * 0.8); big.setAlpha(night * pulse.k);
+        dust.tilePositionY = -scroll * 0.06; big.tilePositionY = -scroll * 0.14;
+      }
+    };
   }
 
   create() {
@@ -40,7 +42,8 @@ class GameScene extends Phaser.Scene {
     this.shapes = this.cache.json.get('shapes');
     this.cameras.main.setBounds(-2000, -100000, 4000, 100000 + FTS.H + 600);
 
-    GameScene.drawSky(this, 0);
+    this.sky = GameScene.makeSky(this);
+    this.skyP = 0;
     this.drawPlatform();
     this.buildHud();
     this.starMark = this.add.container(W / 2, 0).setDepth(5);
@@ -85,7 +88,7 @@ class GameScene extends Phaser.Scene {
 
   buildHud() {
     const W = FTS.W, f = (px, c, w = 'bold', fam = 'Merienda, Georgia, serif') => ({fontFamily: fam, fontSize: px + 'px', fontStyle: w, color: c});
-    const fix = (o) => o.setScrollFactor(0).setDepth(60);
+    const fix = (o) => { o.setScrollFactor(0).setDepth(60); if (o.setShadow) o.setShadow(0, 3, '#000000', 8, false, true); return o; };
     fix(this.add.text(40, 36, 'HEIGHT', f(26, '#f4d18b', 'bold', 'Inter, Arial')));
     this.hTxt = fix(this.add.text(40, 66, '0', f(110, '#ffdb59')));
     this.bTxt = fix(this.add.text(40, 206, 'Best ' + this.save.best, f(34, '#cfd3f5', 'normal', 'Inter, Arial')));
@@ -239,6 +242,8 @@ class GameScene extends Phaser.Scene {
     const want = Math.min(0, this.topY - CAM_TOP_AT);
     this.camY += (want - this.camY) * Math.min(1, delta / 400);
     this.cameras.main.scrollY = this.camY;
+    this.skyP += ((this.runH / FTS.STARS[FTS.STARS.length - 1].h) - this.skyP) * Math.min(1, delta / 1500);
+    this.sky.set(this.skyP, this.camY);
 
     // the held piece swings above the tower
     if (this.held) {

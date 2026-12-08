@@ -4,7 +4,7 @@ class MenuScene extends Phaser.Scene {
 
   create() {
     const W = FTS.W, H = FTS.H, save = FTS.load();
-    GameScene.drawSky(this, 0);
+    GameScene.makeSky(this).set(0, 0);
     const font = (px, c = '#ffdb59', w = 700) => ({fontFamily: 'Merienda, Georgia, serif', fontSize: px + 'px', fontStyle: w === 700 ? 'bold' : 'normal', color: c, align: 'center'});
     this.add.text(W / 2, 360, 'Stack the Stable', font(120)).setOrigin(0.5).setWordWrapWidth(900);
     this.add.text(W / 2, 640, 'Build the stable up to the star.', {...font(44, '#e8e6ff', 400), wordWrap: {width: 900}}).setOrigin(0.5);
