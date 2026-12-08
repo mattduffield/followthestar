@@ -8,6 +8,7 @@ class BootScene extends Phaser.Scene {
     const bar = this.add.rectangle(w / 2, FTS.H / 2, 0, 14, 0xffdb59);
     this.load.on('progress', (p) => { bar.width = 560 * p; });
     this.load.atlas('pieces', 'assets/pieces.png', 'assets/pieces.json');
+    this.load.spritesheet('pip', 'assets/pip.png', {frameWidth: 256, frameHeight: 256});   // 0 stand, 1 cheer, 2 oops, 3 wave, 4 look up, 5 laugh
     this.load.json('shapes', 'assets/shapes.json');
   }
 

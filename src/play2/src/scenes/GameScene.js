@@ -53,6 +53,8 @@ class GameScene extends Phaser.Scene {
     this.input.keyboard.on('keydown-SPACE', () => this.drop());
     this.input.keyboard.on('keydown-R', () => { this.turns++; this.angle = this.turns % 4; this.tweenHeld(); });
 
+    // Pip stands beside the platform and reacts; he scrolls away as the tower climbs
+    this.pip = this.add.sprite(W / 2 + 390, PLAT_Y + 30, 'pip', 4).setOrigin(0.5, 240 / 256).setDepth(2).setFlipX(true);
     this.matter.add.rectangle(W / 2, PLAT_Y + 60, 552, 120, {isStatic: true, friction: 1, label: 'platform'});
 
     this.spawnHeld();
@@ -158,6 +160,14 @@ class GameScene extends Phaser.Scene {
     if (navigator.vibrate) navigator.vibrate(12);
   }
 
+  // Pip shows a frame for a moment, then goes back to looking up; a hop when he is happy
+  pipReact(frame, hop) {
+    if (!this.pip) return;
+    this.pip.setFrame(frame);
+    if (hop) this.tweens.add({targets: this.pip, y: this.pip.y - 50, duration: 180, yoyo: true, repeat: 2, ease: 'Sine.out'});
+    this.time.delayedCall(2200, () => { if (this.pip && !this.over) this.pip.setFrame(4); });
+  }
+
   // ---------- stars ----------
   nextStar() { for (let i = 0; i < FTS.STARS.length; i++) if (!this.save.stars[i] && !this.reached.has(i)) return i; return -1; }
 
@@ -166,6 +176,7 @@ class GameScene extends Phaser.Scene {
     this.reached.add(i); this.save.stars[i] = true; FTS.store(this.save);
     this.bT.setText('★ Star ' + (i + 1) + ' of ' + FTS.STARS.length + ': ' + st.t);
     this.bV.setText('“' + st.v + '”'); this.bR.setText(st.ref + ' · KJV');
+    this.pipReact(1, true);
     this.tweens.killTweensOf(this.banner);
     this.tweens.add({targets: this.banner, y: 520, duration: 500, ease: 'Back.out', hold: 0});
     this.time.delayedCall(6500, () => { if (this.banner) this.tweens.add({targets: this.banner, y: -400, duration: 400}); });
@@ -210,6 +221,7 @@ class GameScene extends Phaser.Scene {
         this.lives--;
         this.lTxt.setText('★'.repeat(Math.max(0, this.lives)) + '☆'.repeat(LIVES - Math.max(0, this.lives)));
         this.cameras.main.shake(180, 0.004);
+        this.pipReact(2, false);
         if (navigator.vibrate) navigator.vibrate(40);
         if (this.lives <= 0) { this.over = true; this.time.delayedCall(500, () => { this.over = false; this.gameOver(); }); return; }
       }

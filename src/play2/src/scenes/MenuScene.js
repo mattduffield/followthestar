@@ -13,9 +13,11 @@ class MenuScene extends Phaser.Scene {
       this.add.text(150, 830 + i * 120, String(i + 1), {fontFamily: 'Inter, Arial', fontSize: '46px', fontStyle: 'bold', color: '#ffdb59'}).setOrigin(0.5);
       this.add.text(210, 830 + i * 120, r, {fontFamily: 'Inter, Arial', fontSize: '42px', color: '#ffffff', wordWrap: {width: 720}, lineSpacing: 6}).setOrigin(0, 0.5);
     });
+    const pip = this.add.sprite(W / 2, 1500, 'pip', 0).setOrigin(0.5, 240 / 256).setScale(1.15);
+    this.tweens.add({targets: pip, scaleY: 1.19, scaleX: 1.13, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut'});
     const n = save.stars.filter(Boolean).length;
-    if (n) this.add.text(W / 2, 1260, 'Stars found: ' + n + ' of ' + FTS.STARS.length + ' · Best height ' + save.best, font(38, '#aeb1de', 400)).setOrigin(0.5);
-    this.button(W / 2, 1480, 'Start', () => this.scene.start('Game'));
+    if (n) this.add.text(W / 2, 1800, 'Stars found: ' + n + ' of ' + FTS.STARS.length + ' · Best height ' + save.best, font(38, '#aeb1de', 400)).setOrigin(0.5);
+    this.button(W / 2, 1650, 'Start', () => this.scene.start('Game'));
   }
 
   button(x, y, label, fn) {
