@@ -20,6 +20,7 @@ class BootScene extends Phaser.Scene {
     this.load.image('star', 'assets/star.webp');
     this.load.image('parchment', 'assets/parchment.webp');
     this.load.image('plaque', 'assets/plaque.webp');
+    for (let i = 1; i <= 8; i++) this.load.image('card' + i, 'assets/card' + i + '.webp');   // the verse pictures, one for each star
     this.load.json('shapes', 'assets/shapes.json');
   }
 

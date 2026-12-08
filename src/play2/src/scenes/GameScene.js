@@ -193,22 +193,25 @@ class GameScene extends Phaser.Scene {
     this.modal = true; this.matter.world.pause();
     const parts = [];
     const dim = this.add.rectangle(0, 0, W, FTS.H, 0x02030f, 0.62).setOrigin(0).setScrollFactor(0).setDepth(89).setInteractive();
-    const pc = ui.parchment(this, W / 2, 880, 0.97);
-    const star = this.add.image(W / 2, pc.top + 20, 'star').setScale(0.62).setScrollFactor(0).setDepth(93);
-    const kick = ui.text(this, W / 2, pc.inner(0.215), 'STAR ' + (i + 1) + ' OF ' + FTS.STARS.length, {style: {fontFamily: 'Inter, Arial', fontSize: '28px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 600}}});
-    const title = ui.text(this, W / 2, pc.inner(0.215) + 44, st.t, {style: {fontSize: '48px', fontStyle: 'bold', wordWrap: {width: 620}}});
-    const verse = ui.text(this, W / 2, title.y + title.height + 34, '“' + st.v + '”', {style: {fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: '36px', wordWrap: {width: 600}, lineSpacing: 10}});
-    const ref = ui.text(this, W / 2, verse.y + verse.height + 26, st.ref + ' · KJV', {style: {fontFamily: 'Inter, Arial', fontSize: '32px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 600}}});
-    // centre the writing on the paper part of the card
-    const blockH = ref.y + ref.height - kick.y, free = pc.h * 0.56, shift = Math.max(0, (free - blockH) / 2) - 10;
-    [kick, title, verse, ref].forEach((o) => { o.y += shift; });
+    const pc = ui.parchment(this, W / 2, 860, 1.2);
+    const star = this.add.image(W / 2, pc.top + 24, 'star').setScale(0.7).setScrollFactor(0).setDepth(93);
+    const y0 = pc.inner(0.215);
+    const pic = this.add.image(W / 2, y0 + 195, 'card' + (i + 1)).setDisplaySize(390, 390).setScrollFactor(0).setDepth(92);
+    const kick = ui.text(this, W / 2, y0 + 410, 'STAR ' + (i + 1) + ' OF ' + FTS.STARS.length, {style: {fontFamily: 'Inter, Arial', fontSize: '24px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 700}}});
+    const title = ui.text(this, W / 2, kick.y + 30, st.t, {style: {fontSize: '44px', fontStyle: 'bold', wordWrap: {width: 720}}});
+    const long = st.v.length > 150;
+    const verse = ui.text(this, W / 2, title.y + title.height + 16, '“' + st.v + '”', {style: {fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: (long ? 31 : 36) + 'px', wordWrap: {width: 720}, lineSpacing: long ? 6 : 9}});
+    const ref = ui.text(this, W / 2, verse.y + verse.height + 14, st.ref + ' · KJV', {style: {fontFamily: 'Inter, Arial', fontSize: '30px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 700}}});
+    // centre the picture and the writing on the paper part of the card
+    const blockH = ref.y + ref.height - (y0 + 0), free = pc.h * 0.56, shift = Math.max(0, (free - blockH) / 2) - 6;
+    [pic, kick, title, verse, ref].forEach((o) => { o.y += shift; });
     const go = ui.plaque(this, W / 2, pc.top + pc.h + 150, 'Keep stacking', () => {
-      [dim, pc.card, star, kick, title, verse, ref, go].forEach((o) => o.destroy());
+      [dim, pc.card, star, pic, kick, title, verse, ref, go].forEach((o) => o.destroy());
       this.modal = false; this.matter.world.resume();
     });
-    parts.push(dim, pc.card, star, kick, title, verse, ref, go);
+    parts.push(dim, pc.card, star, pic, kick, title, verse, ref, go);
     parts.forEach((o) => { o.setAlpha(0); this.tweens.add({targets: o, alpha: 1, duration: 260}); });
-    this.tweens.add({targets: pc.card, scale: {from: 0.9, to: 0.97}, duration: 320, ease: 'Back.out'});
+    this.tweens.add({targets: pc.card, scale: {from: 1.08, to: 1.2}, duration: 320, ease: 'Back.out'});
   }
 
   // ---------- the end ----------
