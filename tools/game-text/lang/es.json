@@ -1,0 +1,493 @@
+{
+ "code": "es",
+ "name": "Español",
+ "locale": "es-US",
+ "bible": "Reina-Valera 1960",
+ "bibleShort": "RVR1960",
+ "bibleNotice": "El texto Bíblico ha sido tomado de la versión Reina-Valera © 1960 Sociedades Bíblicas en América Latina © renovado 1988 Sociedades Bíblicas Unidas. Utilizado con permiso.",
+ "books": {
+  "Matthew": "Mateo",
+  "Luke": "Lucas",
+  "Isaiah": "Isaías",
+  "Micah": "Miqueas"
+ },
+ "refNumber": {},
+ "ui": {
+  "title": "Apila el Establo",
+  "tagline": "Construye el establo hasta llegar a la estrella.",
+  "rule1": "Toca para soltar la pieza.",
+  "rule2": "Gírala con el botón ↻ para que encaje.",
+  "rule3": "No dejes caer las piezas. Tienes 3 intentos.",
+  "rule4": "Llega a una estrella para descubrir un versículo de la Biblia.",
+  "rule5": "Después de cada 5 piezas, responde una pregunta bíblica.",
+  "chooseLevel": "Elige tu nivel",
+  "start": "Empezar",
+  "language": "Idioma",
+  "starsFound": "Estrellas halladas: {n} de {m} · Mejor altura {h}",
+  "height": "ALTURA",
+  "best": "Mejor {n}",
+  "tries": "INTENTOS",
+  "steady": "Pulso firme ×{n}",
+  "starOf": "ESTRELLA {n} DE {m}",
+  "keepStacking": "Seguir apilando",
+  "towerFell": "¡La torre se cayó!",
+  "heightThisTime": "Altura esta vez · Mejor {n}",
+  "starsFoundOver": "{n} de {m} estrellas encontradas.",
+  "nextStar": "La próxima estrella está a {h}.",
+  "allStars": "¡Encontraste las {n} estrellas!",
+  "playAgain": "Jugar otra vez",
+  "menu": "Menú",
+  "question": "Pregunta bíblica",
+  "correct": "¡Correcto!",
+  "notQuite": "Casi.",
+  "bibleSays": "Esto dice la Biblia:",
+  "continue": "Continuar",
+  "steadyMsg": "Las próximas 3 piezas se mueven despacio.",
+  "bonusTry": "¡Un intento extra!",
+  "streak": "¡{n} seguidas!",
+  "harder": "¿Listo para un nivel más difícil?",
+  "yes": "Sí, por favor",
+  "stay": "Quedarme aquí"
+ },
+ "levels": [
+  {
+   "name": "Pastor",
+   "hint": "Preguntas fáciles"
+  },
+  {
+   "name": "Sacerdote",
+   "hint": "Preguntas más difíciles"
+  },
+  {
+   "name": "Mago",
+   "hint": "Completa el versículo"
+  }
+ ],
+ "pieces": {
+  "hay": "Fardo de heno",
+  "beam": "Viga del carpintero",
+  "stone": "Piedra de Belén",
+  "lamb": "Oveja",
+  "gift": "Regalo",
+  "manger": "Pesebre",
+  "lantern": "Linterna"
+ },
+ "gifts": [
+  "Regalo de oro",
+  "Regalo de incienso",
+  "Regalo de mirra"
+ ],
+ "stars": [
+  "El viaje comienza",
+  "El templo",
+  "El palacio de Herodes",
+  "Pastores y ángeles",
+  "Gloria a Dios",
+  "Belén",
+  "El pesebre",
+  "Los regalos"
+ ],
+ "questions": {
+  "s01": {
+   "q": "¿Dónde acostó María al niño Jesús?",
+   "a": [
+    "En un pesebre",
+    "En un trono",
+    "En una barca"
+   ]
+  },
+  "s02": {
+   "q": "¿En qué envolvió María al niño Jesús?",
+   "a": [
+    "En pañales",
+    "En una túnica de oro",
+    "En un abrigo de pastor"
+   ]
+  },
+  "s03": {
+   "q": "¿Quiénes velaban su rebaño durante la noche?",
+   "a": [
+    "Los pastores",
+    "Los soldados",
+    "Los pescadores"
+   ]
+  },
+  "s04": {
+   "q": "¿Qué dijo el ángel a los pastores?",
+   "a": [
+    "No temáis",
+    "Volved a casa",
+    "Despertad"
+   ]
+  },
+  "s05": {
+   "q": "¿En qué pueblo nació Jesús?",
+   "a": [
+    "En Belén",
+    "En Jerusalén",
+    "En Nazaret"
+   ]
+  },
+  "s06": {
+   "q": "¿Qué siguieron los magos?",
+   "a": [
+    "Una estrella",
+    "Un río",
+    "Un pájaro"
+   ]
+  },
+  "s07": {
+   "q": "¿Qué regalos trajeron los magos?",
+   "a": [
+    "Oro, incienso y mirra",
+    "Pan, pescado y vino",
+    "Plata, ovejas y aceite"
+   ]
+  },
+  "s08": {
+   "q": "¿Qué nombre dijo el ángel que le pusieran al niño?",
+   "a": [
+    "Jesús",
+    "David",
+    "Moisés"
+   ]
+  },
+  "s09": {
+   "q": "¿Quién se presentó a los pastores con la noticia?",
+   "a": [
+    "Un ángel",
+    "Un rey",
+    "Un soldado"
+   ]
+  },
+  "s10": {
+   "q": "¿Quién era la madre de Jesús?",
+   "a": [
+    "María",
+    "Marta",
+    "Rut"
+   ]
+  },
+  "s11": {
+   "q": "¿Quién viajó con María a Belén?",
+   "a": [
+    "José",
+    "Herodes",
+    "Simeón"
+   ]
+  },
+  "s12": {
+   "q": "¿A dónde fueron los pastores cuando los ángeles se fueron?",
+   "a": [
+    "A Belén",
+    "Al mar",
+    "A dormir"
+   ]
+  },
+  "s13": {
+   "q": "¿Cómo se sintieron los magos al ver la estrella?",
+   "a": [
+    "Muy alegres",
+    "Asustados",
+    "Con sueño"
+   ]
+  },
+  "s14": {
+   "q": "¿Dónde hallaron los pastores al niño?",
+   "a": [
+    "En un pesebre",
+    "En un palacio",
+    "En una barca"
+   ]
+  },
+  "s15": {
+   "q": "¿De qué ciudad vino José?",
+   "a": [
+    "De Nazaret",
+    "De Egipto",
+    "De Roma"
+   ]
+  },
+  "s16": {
+   "q": "¿Cómo llamó el ángel al niño nacido en Belén?",
+   "a": [
+    "Un Salvador",
+    "Un pastor",
+    "Un soldado"
+   ]
+  },
+  "p01": {
+   "q": "¿Quién era el rey cuando nació Jesús?",
+   "a": [
+    "Herodes",
+    "David",
+    "Salomón"
+   ]
+  },
+  "p02": {
+   "q": "¿A dónde fueron primero los magos a buscar al nuevo Rey?",
+   "a": [
+    "A Jerusalén",
+    "A Egipto",
+    "A Nazaret"
+   ]
+  },
+  "p03": {
+   "q": "¿Por qué viajaron María y José a Belén?",
+   "a": [
+    "El emperador mandó que todos fueran empadronados",
+    "Para visitar el templo",
+    "Para buscar una casa nueva"
+   ]
+  },
+  "p04": {
+   "q": "¿Cómo se sintieron los pastores cuando se presentó el ángel?",
+   "a": [
+    "Con gran temor",
+    "Con sueño",
+    "Enojados"
+   ]
+  },
+  "p05": {
+   "q": "¿Qué señal dio el ángel a los pastores?",
+   "a": [
+    "Un niño envuelto en pañales, acostado en un pesebre",
+    "Una estrella sobre los montes",
+    "Una zarza ardiendo"
+   ]
+  },
+  "p06": {
+   "q": "¿Qué dijo la multitud de las huestes celestiales?",
+   "a": [
+    "«Gloria a Dios en las alturas»",
+    "«Bienvenidos a Belén»",
+    "«Volved a casa y descansad»"
+   ]
+  },
+  "p07": {
+   "q": "¿Qué hicieron los magos al ver a Jesús?",
+   "a": [
+    "Se postraron y lo adoraron",
+    "Huyeron",
+    "Discutieron con Herodes"
+   ]
+  },
+  "p08": {
+   "q": "¿Cómo regresaron los magos a su tierra?",
+   "a": [
+    "Por otro camino",
+    "Por el mismo camino",
+    "En barco"
+   ]
+  },
+  "p09": {
+   "q": "¿Cómo se sintió el rey Herodes al oír del nuevo Rey?",
+   "a": [
+    "Se turbó",
+    "Se alegró",
+    "Tuvo sueño"
+   ]
+  },
+  "p10": {
+   "q": "¿Dónde dijeron los sacerdotes y los escribas que había de nacer el Cristo?",
+   "a": [
+    "En Belén de Judea",
+    "En Roma",
+    "En Egipto"
+   ]
+  },
+  "p11": {
+   "q": "¿De qué salvaría el niño a su pueblo?",
+   "a": [
+    "De sus pecados",
+    "De sus enemigos",
+    "Del hambre"
+   ]
+  },
+  "p12": {
+   "q": "¿Qué significa Emanuel?",
+   "a": [
+    "Dios con nosotros",
+    "Príncipe de Paz",
+    "Rey poderoso"
+   ]
+  },
+  "p13": {
+   "q": "¿Quién fue enviado por Dios a María, en Nazaret?",
+   "a": [
+    "El ángel Gabriel",
+    "El profeta Elías",
+    "El rey Herodes"
+   ]
+  },
+  "p14": {
+   "q": "¿Qué dijo María al ángel?",
+   "a": [
+    "«Hágase conmigo conforme a tu palabra»",
+    "«No puedo hacerlo»",
+    "«Déjame en paz»"
+   ]
+  },
+  "p15": {
+   "q": "¿Quién esperaba en Jerusalén ver al Ungido del Señor?",
+   "a": [
+    "Simeón",
+    "Herodes",
+    "José"
+   ]
+  },
+  "p16": {
+   "q": "¿Qué hicieron los pastores después de ver al niño?",
+   "a": [
+    "Dieron a conocer lo que se les había dicho del niño",
+    "Lo guardaron en secreto",
+    "Volvieron a dormir"
+   ]
+  },
+  "w01": {
+   "clause": "que os ha nacido hoy, en la ciudad de David, un ____, que es CRISTO el Señor.",
+   "a": [
+    "Salvador",
+    "Rey",
+    "Profeta",
+    "Maestro"
+   ]
+  },
+  "w02": {
+   "clause": "¡Gloria a Dios en las alturas, Y en la tierra ____, buena voluntad para con los hombres!",
+   "a": [
+    "paz",
+    "gozo",
+    "amor",
+    "luz"
+   ]
+  },
+  "w03": {
+   "clause": "Porque su ____ hemos visto en el oriente, y venimos a adorarle.",
+   "a": [
+    "estrella",
+    "señal",
+    "luz",
+    "gloria"
+   ]
+  },
+  "w04": {
+   "clause": "Pero María guardaba todas estas cosas, ____ en su corazón.",
+   "a": [
+    "meditándolas",
+    "cantándolas",
+    "escondiéndolas",
+    "contándolas"
+   ]
+  },
+  "w05": {
+   "clause": "que traducido es: Dios ____ nosotros.",
+   "a": [
+    "con",
+    "para",
+    "sobre",
+    "tras"
+   ]
+  },
+  "w06": {
+   "clause": "porque él ____ a su pueblo de sus pecados.",
+   "a": [
+    "salvará",
+    "guiará",
+    "juzgará",
+    "enseñará"
+   ]
+  },
+  "w07": {
+   "lead": "Simeón tomó al niño en sus brazos y dijo:",
+   "clause": "Porque han visto mis ojos tu ____,",
+   "a": [
+    "salvación",
+    "gloria",
+    "promesa",
+    "reino"
+   ]
+  },
+  "w08": {
+   "clause": "se promulgó un edicto de parte de ____ César, que todo el mundo fuese empadronado.",
+   "a": [
+    "Augusto",
+    "Nerón",
+    "Tiberio",
+    "Herodes"
+   ]
+  },
+  "w09": {
+   "clause": "porque he aquí os doy nuevas de gran ____, que será para todo el pueblo:",
+   "a": [
+    "gozo",
+    "paz",
+    "esperanza",
+    "consuelo"
+   ]
+  },
+  "w10": {
+   "clause": "porque no había lugar para ellos en el ____.",
+   "a": [
+    "mesón",
+    "templo",
+    "pueblo",
+    "palacio"
+   ]
+  },
+  "w11": {
+   "clause": "le ofrecieron presentes: oro, ____ y mirra.",
+   "a": [
+    "incienso",
+    "plata",
+    "especias",
+    "marfil"
+   ]
+  },
+  "w12": {
+   "clause": "No eres la más pequeña entre los ____ de Judá;",
+   "a": [
+    "príncipes",
+    "reyes",
+    "pueblos",
+    "jueces"
+   ]
+  },
+  "w13": {
+   "clause": "Hallaréis al niño envuelto en ____, acostado en un pesebre.",
+   "a": [
+    "pañales",
+    "seda",
+    "lana",
+    "lino"
+   ]
+  },
+  "w14": {
+   "clause": "una multitud de las ____ celestiales, que alababan a Dios,",
+   "a": [
+    "huestes",
+    "voces",
+    "nubes",
+    "luces"
+   ]
+  },
+  "w15": {
+   "clause": "Porque un niño nos es nacido, ____ nos es dado,",
+   "a": [
+    "hijo",
+    "rey",
+    "profeta",
+    "sacerdote"
+   ]
+  },
+  "w16": {
+   "clause": "Pero tú, Belén Efrata, ____ para estar entre las familias de Judá,",
+   "a": [
+    "pequeña",
+    "grande",
+    "primera",
+    "orgullosa"
+   ]
+  }
+ }
+}

@@ -28,7 +28,8 @@ class BootScene extends Phaser.Scene {
     const go = () => this.scene.start('Menu');
     // the title and numbers use Merienda; wait for it so the first screen isn't in the wrong font
     if (document.fonts && document.fonts.load) {
-      Promise.race([document.fonts.load('700 40px Merienda'), new Promise((r) => setTimeout(r, 1500))]).then(go, go);
+      const cyr = 'Привіт';   // the Cyrillic letters are a separate download (Kurale, under Merienda's name)
+      Promise.race([Promise.all([document.fonts.load('700 40px Merienda'), document.fonts.load('700 40px Merienda', cyr), document.fonts.load('700 40px Inter'), document.fonts.load('700 40px Inter', cyr)]), new Promise((r) => setTimeout(r, 2500))]).then(go, go);
     } else go();
   }
 }

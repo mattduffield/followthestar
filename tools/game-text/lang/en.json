@@ -1,0 +1,492 @@
+{
+ "code": "en",
+ "name": "English",
+ "locale": "en-US",
+ "bible": "King James Version",
+ "bibleShort": "KJV",
+ "books": {
+  "Matthew": "Matthew",
+  "Luke": "Luke",
+  "Isaiah": "Isaiah",
+  "Micah": "Micah"
+ },
+ "refNumber": {},
+ "ui": {
+  "title": "Stack the Stable",
+  "tagline": "Build the stable up to the star.",
+  "rule1": "Tap to drop the piece.",
+  "rule2": "Turn it with the ↻ button to make it fit.",
+  "rule3": "Don’t let pieces fall. You get 3 tries.",
+  "rule4": "Reach a star to unlock a Bible verse.",
+  "rule5": "After every 5th piece, answer a Bible question.",
+  "chooseLevel": "Choose your level",
+  "start": "Start",
+  "language": "Language",
+  "starsFound": "Stars found: {n} of {m} · Best height {h}",
+  "height": "HEIGHT",
+  "best": "Best {n}",
+  "tries": "TRIES",
+  "steady": "Steady ×{n}",
+  "starOf": "STAR {n} OF {m}",
+  "keepStacking": "Keep stacking",
+  "towerFell": "The tower fell!",
+  "heightThisTime": "Height this time · Best {n}",
+  "starsFoundOver": "{n} of {m} stars found.",
+  "nextStar": "Next star at {h}.",
+  "allStars": "You found all {n} stars!",
+  "playAgain": "Play again",
+  "menu": "Menu",
+  "question": "Bible question",
+  "correct": "Correct!",
+  "notQuite": "Not quite.",
+  "bibleSays": "Here is what the Bible says:",
+  "continue": "Continue",
+  "steadyMsg": "The next 3 pieces swing slowly.",
+  "bonusTry": "A bonus try!",
+  "streak": "{n} right in a row!",
+  "harder": "Ready for a harder level?",
+  "yes": "Yes, please",
+  "stay": "Stay here"
+ },
+ "levels": [
+  {
+   "name": "Shepherd",
+   "hint": "Easy questions"
+  },
+  {
+   "name": "Priest",
+   "hint": "Harder questions"
+  },
+  {
+   "name": "Wise Man",
+   "hint": "Finish the Bible verse"
+  }
+ ],
+ "pieces": {
+  "hay": "Hay bale",
+  "beam": "Carpenter’s beam",
+  "stone": "Stone of Bethlehem",
+  "lamb": "Sheep",
+  "gift": "Gift",
+  "manger": "Manger",
+  "lantern": "Lantern"
+ },
+ "gifts": [
+  "Gift of gold",
+  "Gift of frankincense",
+  "Gift of myrrh"
+ ],
+ "stars": [
+  "The Journey Begins",
+  "The Temple",
+  "Herod’s Palace",
+  "Shepherds and Angels",
+  "Glory to God",
+  "Bethlehem",
+  "The Manger",
+  "The Gifts"
+ ],
+ "questions": {
+  "s01": {
+   "q": "Where did Mary lay the baby Jesus?",
+   "a": [
+    "In a manger",
+    "On a throne",
+    "In a boat"
+   ]
+  },
+  "s02": {
+   "q": "What was baby Jesus wrapped in?",
+   "a": [
+    "Swaddling clothes",
+    "A golden robe",
+    "A shepherd’s coat"
+   ]
+  },
+  "s03": {
+   "q": "Who were watching their flock by night?",
+   "a": [
+    "Shepherds",
+    "Soldiers",
+    "Fishermen"
+   ]
+  },
+  "s04": {
+   "q": "What did the angel say to the shepherds?",
+   "a": [
+    "Fear not",
+    "Go home",
+    "Wake up"
+   ]
+  },
+  "s05": {
+   "q": "Which town was Jesus born in?",
+   "a": [
+    "Bethlehem",
+    "Jerusalem",
+    "Nazareth"
+   ]
+  },
+  "s06": {
+   "q": "What did the wise men follow?",
+   "a": [
+    "A star",
+    "A river",
+    "A bird"
+   ]
+  },
+  "s07": {
+   "q": "Which gifts did the wise men bring?",
+   "a": [
+    "Gold, frankincense and myrrh",
+    "Bread, fish and wine",
+    "Silver, sheep and oil"
+   ]
+  },
+  "s08": {
+   "q": "What name did the angel say to give the baby?",
+   "a": [
+    "Jesus",
+    "David",
+    "Moses"
+   ]
+  },
+  "s09": {
+   "q": "Who came to the shepherds with the news?",
+   "a": [
+    "An angel",
+    "A king",
+    "A soldier"
+   ]
+  },
+  "s10": {
+   "q": "Who was Jesus’s mother?",
+   "a": [
+    "Mary",
+    "Martha",
+    "Ruth"
+   ]
+  },
+  "s11": {
+   "q": "Who travelled with Mary to Bethlehem?",
+   "a": [
+    "Joseph",
+    "Herod",
+    "Simeon"
+   ]
+  },
+  "s12": {
+   "q": "Where did the shepherds go after the angels left?",
+   "a": [
+    "To Bethlehem",
+    "To the sea",
+    "Back to sleep"
+   ]
+  },
+  "s13": {
+   "q": "How did the wise men feel when they saw the star?",
+   "a": [
+    "Full of joy",
+    "Afraid",
+    "Sleepy"
+   ]
+  },
+  "s14": {
+   "q": "Where did the shepherds find the baby?",
+   "a": [
+    "In a manger",
+    "In a palace",
+    "In a boat"
+   ]
+  },
+  "s15": {
+   "q": "Which town did Joseph come from?",
+   "a": [
+    "Nazareth",
+    "Egypt",
+    "Rome"
+   ]
+  },
+  "s16": {
+   "q": "What did the angel call the baby born in Bethlehem?",
+   "a": [
+    "A Saviour",
+    "A shepherd",
+    "A soldier"
+   ]
+  },
+  "p01": {
+   "q": "Who was king when Jesus was born?",
+   "a": [
+    "Herod",
+    "David",
+    "Solomon"
+   ]
+  },
+  "p02": {
+   "q": "Where did the wise men first go to look for the new King?",
+   "a": [
+    "Jerusalem",
+    "Egypt",
+    "Nazareth"
+   ]
+  },
+  "p03": {
+   "q": "Why did Mary and Joseph travel to Bethlehem?",
+   "a": [
+    "Caesar ordered everyone to be taxed",
+    "To visit the temple",
+    "To find a new home"
+   ]
+  },
+  "p04": {
+   "q": "How did the shepherds feel when the angel appeared?",
+   "a": [
+    "Very afraid",
+    "Sleepy",
+    "Angry"
+   ]
+  },
+  "p05": {
+   "q": "What sign did the angel give the shepherds?",
+   "a": [
+    "A babe wrapped in swaddling clothes, lying in a manger",
+    "A star over the hills",
+    "A burning bush"
+   ]
+  },
+  "p06": {
+   "q": "What did the heavenly host say?",
+   "a": [
+    "“Glory to God in the highest”",
+    "“Welcome to Bethlehem”",
+    "“Go home and rest”"
+   ]
+  },
+  "p07": {
+   "q": "What did the wise men do when they saw Jesus?",
+   "a": [
+    "Fell down and worshipped him",
+    "Ran away",
+    "Argued with Herod"
+   ]
+  },
+  "p08": {
+   "q": "How did the wise men go home?",
+   "a": [
+    "Another way",
+    "The same road",
+    "By ship"
+   ]
+  },
+  "p09": {
+   "q": "How did King Herod feel when he heard about the new King?",
+   "a": [
+    "Troubled",
+    "Glad",
+    "Sleepy"
+   ]
+  },
+  "p10": {
+   "q": "Where did the priests and scribes say Christ would be born?",
+   "a": [
+    "In Bethlehem of Judaea",
+    "In Rome",
+    "In Egypt"
+   ]
+  },
+  "p11": {
+   "q": "What would the baby save his people from?",
+   "a": [
+    "Their sins",
+    "Their enemies",
+    "Hunger"
+   ]
+  },
+  "p12": {
+   "q": "What does Emmanuel mean?",
+   "a": [
+    "God with us",
+    "Prince of Peace",
+    "Mighty King"
+   ]
+  },
+  "p13": {
+   "q": "Who was sent by God to Mary in Nazareth?",
+   "a": [
+    "The angel Gabriel",
+    "The prophet Elijah",
+    "King Herod"
+   ]
+  },
+  "p14": {
+   "q": "What did Mary say to the angel?",
+   "a": [
+    "“Be it unto me according to thy word”",
+    "“I cannot do it”",
+    "“Leave me alone”"
+   ]
+  },
+  "p15": {
+   "q": "Who was waiting in Jerusalem to see the Lord’s Christ?",
+   "a": [
+    "Simeon",
+    "Herod",
+    "Joseph"
+   ]
+  },
+  "p16": {
+   "q": "What did the shepherds do after they saw the baby?",
+   "a": [
+    "Told what they had been told about the child",
+    "Kept it a secret",
+    "Went back to sleep"
+   ]
+  },
+  "w01": {
+   "clause": "For unto you is born this day in the city of David a ____, which is Christ the Lord.",
+   "a": [
+    "Saviour",
+    "King",
+    "Prophet",
+    "Teacher"
+   ]
+  },
+  "w02": {
+   "clause": "Glory to God in the highest, and on earth ____, good will toward men.",
+   "a": [
+    "peace",
+    "joy",
+    "love",
+    "light"
+   ]
+  },
+  "w03": {
+   "clause": "for we have seen his ____ in the east, and are come to worship him.",
+   "a": [
+    "star",
+    "sign",
+    "light",
+    "glory"
+   ]
+  },
+  "w04": {
+   "clause": "But Mary kept all these things, and ____ them in her heart.",
+   "a": [
+    "pondered",
+    "sang",
+    "hid",
+    "told"
+   ]
+  },
+  "w05": {
+   "clause": "which being interpreted is, God ____ us.",
+   "a": [
+    "with",
+    "for",
+    "near",
+    "above"
+   ]
+  },
+  "w06": {
+   "clause": "for he shall ____ his people from their sins.",
+   "a": [
+    "save",
+    "lead",
+    "judge",
+    "teach"
+   ]
+  },
+  "w07": {
+   "lead": "Simeon took the child in his arms and said:",
+   "clause": "For mine eyes have seen thy ____,",
+   "a": [
+    "salvation",
+    "glory",
+    "promise",
+    "kingdom"
+   ]
+  },
+  "w08": {
+   "clause": "a decree from Caesar ____, that all the world should be taxed.",
+   "a": [
+    "Augustus",
+    "Nero",
+    "Tiberius",
+    "Herod"
+   ]
+  },
+  "w09": {
+   "clause": "I bring you good tidings of great ____, which shall be to all people.",
+   "a": [
+    "joy",
+    "peace",
+    "hope",
+    "comfort"
+   ]
+  },
+  "w10": {
+   "clause": "because there was no room for them in the ____.",
+   "a": [
+    "inn",
+    "house",
+    "city",
+    "temple"
+   ]
+  },
+  "w11": {
+   "clause": "they presented unto him gifts; gold, and ____, and myrrh.",
+   "a": [
+    "frankincense",
+    "silver",
+    "spices",
+    "ivory"
+   ]
+  },
+  "w12": {
+   "clause": "art not the least among the ____ of Juda:",
+   "a": [
+    "princes",
+    "cities",
+    "tribes",
+    "kings"
+   ]
+  },
+  "w13": {
+   "clause": "Ye shall find the babe wrapped in ____ clothes, lying in a manger.",
+   "a": [
+    "swaddling",
+    "golden",
+    "royal",
+    "woolen"
+   ]
+  },
+  "w14": {
+   "clause": "a multitude of the heavenly ____ praising God,",
+   "a": [
+    "host",
+    "choir",
+    "crowd",
+    "band"
+   ]
+  },
+  "w15": {
+   "clause": "For unto us a child is born, unto us a ____ is given:",
+   "a": [
+    "son",
+    "king",
+    "prophet",
+    "priest"
+   ]
+  },
+  "w16": {
+   "clause": "though thou be ____ among the thousands of Judah,",
+   "a": [
+    "little",
+    "great",
+    "first",
+    "proud"
+   ]
+  }
+ }
+}

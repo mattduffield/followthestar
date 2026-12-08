@@ -1,9 +1,8 @@
 // GameScene: swing a piece, tap to drop it, Matter keeps the tower honest.
 // World: x 0..1080, the platform top is at PLAT_Y, "up" is negative y. The camera climbs with the tower.
 const PLAT_Y = 1500;       // top of the platform
-const DROP_GAP = 480;      // how far above the tower top the held piece swings
+const DROP_GAP = 300;      // how far above the tower top the held piece swings (a short fall lands softly, so pieces stay where they land)
 const CAM_TOP_AT = 1100;   // where the tower top sits on screen once the camera starts climbing
-const LIVES = 3;
 
 class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -30,8 +29,10 @@ class GameScene extends Phaser.Scene {
   create() {
     const W = FTS.W;
     this.save = FTS.load();
-    this.lives = LIVES;
+    this.lives = FTS.LIVES;
     this.over = false; this.modal = false;
+    this.level = FTS.level;     // 0 Shepherd, 1 Priest, 2 Wise Man
+    this.dropCount = 0; this.streak = 0; this.steady = 0; this.pendingQ = false; this.askedHarder = false;
     this.bodies = [];          // pieces on the tower: {sp, born, counted}
     this.runH = 0;
     this.maxH = 0;
@@ -40,6 +41,10 @@ class GameScene extends Phaser.Scene {
     this.angle = 0;            // held piece turn, in quarter turns
     this.clock = 0;
     this.shapes = this.cache.json.get('shapes');
+    // a steadier simulation: more solving passes per step, so stacked pieces rest instead of creeping and sliding
+    const eng = this.matter.world.engine;
+    eng.positionIterations = 12; eng.velocityIterations = 8; eng.constraintIterations = 4;
+    this.matter.world.on('collisionstart', (ev) => ev.pairs.forEach((pr) => [pr.bodyA, pr.bodyB].forEach((bd) => { if (bd.gameObject && bd.gameObject.setData) bd.gameObject.setData('touched', true); })));
     this.cameras.main.setBounds(-2000, -100000, 4000, 100000 + FTS.H + 600);
 
     this.sky = GameScene.makeSky(this);
@@ -62,6 +67,7 @@ class GameScene extends Phaser.Scene {
 
     this.spawnHeld();
     this.camY = 0;
+    this.setLives();
     if (new URLSearchParams(location.search).has('test')) window.__stack2 = this;
   }
 
@@ -95,23 +101,30 @@ class GameScene extends Phaser.Scene {
     g.lineStyle(4, 0xffdb59, 0.7);
     for (let x = -480; x < 480; x += 36) g.lineBetween(x, 0, x + 18, 0);
     const star = this.add.image(0, -30, 'star').setScale(0.55);
-    const lab = this.add.text(-470, -34, 'STAR ' + (i + 1), {fontFamily: 'Inter, Arial', fontSize: '28px', fontStyle: 'bold', color: '#ffdb59'});
+    const lab = this.add.text(-470, -34, FTS.t('starOf', {n: i + 1, m: FTS.STARS.length}), {fontFamily: FTS.FONT.body, fontSize: '28px', fontStyle: 'bold', color: '#ffdb59'});
     this.starMark.add([g, star, lab]);
     this.starMark.y = PLAT_Y - FTS.STARS[i].h;
     this.tweens.add({targets: star, scale: 0.68, angle: {from: -6, to: 6}, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut'});
   }
 
   buildHud() {
-    const W = FTS.W, f = (px, c, w = 'bold', fam = 'Merienda, Georgia, serif') => ({fontFamily: fam, fontSize: px + 'px', fontStyle: w, color: c});
+    const W = FTS.W, F = FTS.FONT, f = (px, c, w = 'bold', fam = F.display) => ({fontFamily: fam, fontSize: px + 'px', fontStyle: w, color: c});
     const fix = (o) => { o.setScrollFactor(0).setDepth(60); if (o.setShadow) o.setShadow(0, 3, '#000000', 8, false, true); return o; };
-    fix(this.add.text(40, 36, 'HEIGHT', f(26, '#f4d18b', 'bold', 'Inter, Arial')));
+    fix(this.add.text(40, 36, FTS.t('height'), f(26, '#f4d18b', 'bold', F.body)));
     this.hTxt = fix(this.add.text(40, 66, '0', f(110, '#ffdb59')));
-    this.bTxt = fix(this.add.text(40, 206, 'Best ' + this.save.best, f(34, '#cfd3f5', 'normal', 'Inter, Arial')));
-    fix(this.add.text(W - 40, 36, 'TRIES', f(26, '#f4d18b', 'bold', 'Inter, Arial'))).setOrigin(1, 0);
-    this.lTxt = fix(this.add.text(W - 40, 70, '★★★', f(80, '#ffdb59', 'bold', 'Inter, Arial'))).setOrigin(1, 0);
+    this.bTxt = fix(this.add.text(40, 206, FTS.t('best', {n: this.save.best}), f(34, '#cfd3f5', 'normal', F.body)));
+    fix(this.add.text(W - 40, 36, FTS.t('tries'), f(26, '#f4d18b', 'bold', F.body))).setOrigin(1, 0);
+    this.lTxt = fix(this.add.text(W - 40, 70, '', f(80, '#ffdb59', 'bold', F.body))).setOrigin(1, 0);
+    this.steadyTxt = fix(this.add.text(W - 40, 168, '', f(30, '#9fe6a0', 'bold', F.body))).setOrigin(1, 0);
     this.vBox = fix(this.add.rectangle(36, FTS.H - 250, W - 72, 214, 0x070b22, 0.8).setOrigin(0).setStrokeStyle(3, 0xffdb59, 0.35));
-    this.vTitle = fix(this.add.text(64, FTS.H - 236, '', f(30, '#ffdb59', 'bold', 'Inter, Arial')));
-    this.vTxt = fix(this.add.text(64, FTS.H - 194, '', {...f(36, '#e8e6ff', 'normal', 'Inter, Arial'), wordWrap: {width: W - 130}, lineSpacing: 6}));
+    this.vTitle = fix(this.add.text(64, FTS.H - 236, '', f(30, '#ffdb59', 'bold', F.body)));
+    this.vTxt = fix(this.add.text(64, FTS.H - 194, '', {...f(36, '#e8e6ff', 'normal', F.body), wordWrap: {width: W - 130}, lineSpacing: 6}));
+  }
+
+  setLives() {
+    const n = Math.max(0, this.lives);
+    this.lTxt.setText('★'.repeat(n) + '☆'.repeat(Math.max(0, FTS.LIVES - n)));
+    this.steadyTxt.setText(this.steady > 0 ? FTS.t('steady', {n: this.steady}) : '');
   }
 
   // ---------- the held piece ----------
@@ -130,10 +143,11 @@ class GameScene extends Phaser.Scene {
     this.frame = this.type + '_' + this.variant;
     this.angle = 0; this.turns = 0;
     this.held = this.add.image(FTS.W / 2, this.holdY(), 'pieces', this.frame).setDepth(10);
-    const t = FTS.TYPES[this.type];
-    const nm = this.type === 'gift' ? FTS.GIFT_NAMES[this.variant - 1] : t.name;
-    this.vTitle.setText(nm.toUpperCase() + ' · ' + t.ref);
-    this.vTxt.setText(t.text);
+    const t = FTS.TYPES[this.type], L = FTS.L;
+    const nm = this.type === 'gift' ? L.gifts[this.variant - 1] : L.pieces[this.type];
+    this.vTitle.setText(nm.toUpperCase() + ' · ' + FTS.refLine([t.vref]));
+    this.vTxt.setFontSize(36).setText(FTS.verseText([t.vref]));
+    FTS.ui.fit(this.vTxt, 140, 24);
     this.held.setAlpha(0); this.tweens.add({targets: this.held, alpha: 1, duration: 160});
   }
 
@@ -162,7 +176,7 @@ class GameScene extends Phaser.Scene {
     const verts = this.shapes[this.frame].map(([x, y]) => ({x, y}));
     const sp = this.matter.add.sprite(h.x, h.y, 'pieces', this.frame, {
       shape: {type: 'fromVerts', verts},
-      density: FTS.TYPES[this.type].dens, friction: 0.9, frictionStatic: 1.2, restitution: 0, frictionAir: 0.004
+      density: FTS.TYPES[this.type].dens, friction: 1, frictionStatic: 3, restitution: 0, frictionAir: 0.012, slop: 0.02
     });
     sp.setDepth(8).setAngle(ang);
     sp.setVelocity(0, 0);
@@ -170,6 +184,9 @@ class GameScene extends Phaser.Scene {
     h.destroy(); this.held = null; this.dropping = true;
     this.time.delayedCall(650, () => { this.dropping = false; this.spawnHeld(); });
     if (navigator.vibrate) navigator.vibrate(12);
+    this.dropCount++;
+    if (this.steady > 0) { this.steady--; this.setLives(); }
+    if (this.dropCount % FTS.QUESTION_EVERY === 0) this.time.delayedCall(1500, () => this.askQuestion());
   }
 
   // Pip shows a frame for a moment, then goes back to looking up; a hop when he is happy
@@ -184,34 +201,119 @@ class GameScene extends Phaser.Scene {
   nextStar() { for (let i = 0; i < FTS.STARS.length; i++) if (!this.save.stars[i] && !this.reached.has(i)) return i; return -1; }
 
   reachStar(i) {
-    const st = FTS.STARS[i], W = FTS.W, ui = FTS.ui;
+    const st = FTS.STARS[i], W = FTS.W, ui = FTS.ui, L = FTS.L;
     this.reached.add(i); this.save.stars[i] = true; FTS.store(this.save);
     this.pipReact(1, true);
     this.drawStarMarker();
     if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
     // the verse card: the game waits while it is read
-    this.modal = true; this.matter.world.pause();
-    const parts = [];
+    this.openModal();
     const dim = this.add.rectangle(0, 0, W, FTS.H, 0x02030f, 0.62).setOrigin(0).setScrollFactor(0).setDepth(89).setInteractive();
     const pc = ui.parchment(this, W / 2, 860, 1.2);
     const star = this.add.image(W / 2, pc.top + 24, 'star').setScale(0.7).setScrollFactor(0).setDepth(93);
     const y0 = pc.inner(0.215);
     const pic = this.add.image(W / 2, y0 + 195, 'card' + (i + 1)).setDisplaySize(390, 390).setScrollFactor(0).setDepth(92);
-    const kick = ui.text(this, W / 2, y0 + 410, 'STAR ' + (i + 1) + ' OF ' + FTS.STARS.length, {style: {fontFamily: 'Inter, Arial', fontSize: '24px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 700}}});
-    const title = ui.text(this, W / 2, kick.y + 30, st.t, {style: {fontSize: '44px', fontStyle: 'bold', wordWrap: {width: 720}}});
-    const long = st.v.length > 150;
-    const verse = ui.text(this, W / 2, title.y + title.height + 16, '“' + st.v + '”', {style: {fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: (long ? 31 : 36) + 'px', wordWrap: {width: 720}, lineSpacing: long ? 6 : 9}});
-    const ref = ui.text(this, W / 2, verse.y + verse.height + 14, st.ref + ' · KJV', {style: {fontFamily: 'Inter, Arial', fontSize: '30px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 700}}});
+    const kick = ui.text(this, W / 2, y0 + 410, FTS.t('starOf', {n: i + 1, m: FTS.STARS.length}), {style: {fontFamily: FTS.FONT.body, fontSize: '24px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 700}}});
+    const title = ui.text(this, W / 2, kick.y + 30, L.stars[i], {style: {fontSize: '44px', fontStyle: 'bold', wordWrap: {width: 720}}});
+    const body = FTS.quoted(FTS.verseText([st.vref]));
+    const verse = ui.text(this, W / 2, title.y + title.height + 16, body, {style: {fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: '36px', wordWrap: {width: 720}, lineSpacing: 8}});
+    ui.fit(verse, 250, 24);
+    const ref = ui.text(this, W / 2, verse.y + verse.height + 14, FTS.refLine([st.vref]), {style: {fontFamily: FTS.FONT.body, fontSize: '30px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 700}}});
     // centre the picture and the writing on the paper part of the card
-    const blockH = ref.y + ref.height - (y0 + 0), free = pc.h * 0.56, shift = Math.max(0, (free - blockH) / 2) - 6;
+    const blockH = ref.y + ref.height - y0, free = pc.h * 0.56, shift = Math.max(0, (free - blockH) / 2) - 6;
     [pic, kick, title, verse, ref].forEach((o) => { o.y += shift; });
-    const go = ui.plaque(this, W / 2, pc.top + pc.h + 150, 'Keep stacking', () => {
-      [dim, pc.card, star, pic, kick, title, verse, ref, go].forEach((o) => o.destroy());
-      this.modal = false; this.matter.world.resume();
-    });
-    parts.push(dim, pc.card, star, pic, kick, title, verse, ref, go);
+    const parts = [dim, pc.card, star, pic, kick, title, verse, ref];
+    const go = ui.plaque(this, W / 2, pc.top + pc.h + 150, FTS.t('keepStacking'), () => this.closeModal([...parts, go]));
+    parts.push(go);
     parts.forEach((o) => { o.setAlpha(0); this.tweens.add({targets: o, alpha: 1, duration: 260}); });
     this.tweens.add({targets: pc.card, scale: {from: 1.08, to: 1.2}, duration: 320, ease: 'Back.out'});
+  }
+
+  // ---------- modal cards: the game waits while one is open ----------
+  openModal() { this.modal = true; this.matter.world.pause(); }
+  closeModal(parts) {
+    parts.forEach((o) => o.destroy());
+    this.modal = false; this.matter.world.resume();
+    if (this.pendingQ) { this.pendingQ = false; this.time.delayedCall(400, () => this.askQuestion()); }
+  }
+
+  // ---------- the Bible questions ----------
+  pickQuestion() {
+    const key = 'fts-seen-' + this.level;
+    let seen = FTS.get(key, []);
+    let pool = FTS.QSET.filter((q) => q.tier === this.level && seen.indexOf(q.id) < 0);
+    if (!pool.length) { seen = []; pool = FTS.QSET.filter((q) => q.tier === this.level); }
+    const q = Phaser.Utils.Array.GetRandom(pool);
+    seen.push(q.id); FTS.set(key, seen);
+    return q;
+  }
+
+  askQuestion() {
+    if (this.over) return;
+    if (this.modal) { this.pendingQ = true; return; }
+    const W = FTS.W, ui = FTS.ui, L = FTS.L, q = this.pickQuestion(), data = L.questions[q.id];
+    this.openModal();
+    const parts = [];
+    const add = (o) => { parts.push(o); return o; };
+    add(this.add.rectangle(0, 0, W, FTS.H, 0x02030f, 0.62).setOrigin(0).setScrollFactor(0).setDepth(89).setInteractive());
+    const pc = ui.parchment(this, W / 2, 860, 1.2); add(pc.card);
+    const y0 = pc.inner(0.215);
+    add(this.add.image(W / 2, pc.top + 24, 'star').setScale(0.7).setScrollFactor(0).setDepth(93));
+    const kick = add(ui.text(this, W / 2, y0 - 4, FTS.t('question') + ' · ' + L.levels[this.level].name, {style: {fontFamily: FTS.FONT.body, fontSize: '26px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 700}}}));
+    const fill = !data.q;
+    const qt = add(ui.text(this, W / 2, y0 + 46, (data.lead ? data.lead + '\n' : '') + (fill ? FTS.quoted(data.clause) : data.q), {style: fill ? {fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: '40px', wordWrap: {width: 740}, lineSpacing: 8} : {fontSize: '42px', fontStyle: 'bold', wordWrap: {width: 740}, lineSpacing: 8}}));
+    ui.fit(qt, 250, 26);
+    const order = Phaser.Utils.Array.Shuffle(data.a.map((_, i) => i));   // index 0 is the right answer
+    let y = qt.y + qt.height + 30;
+    const buttons = [];
+    order.forEach((ai, slot) => {
+      const b = ui.answer(this, W / 2, y, 740, data.a[ai], () => choose(slot));
+      buttons.push(b); add(b.c); y += b.h + 20;
+    });
+    // centre the question and answers on the paper part of the card
+    { const shift = Math.max(0, (pc.h * 0.56 - (y - y0)) / 2) - 6; [kick, qt, ...buttons.map((b) => b.c)].forEach((o) => { o.y += shift; }); this.feedbackShift = shift; }
+    let done = false;
+    const choose = (slot) => {
+      if (done) return; done = true;
+      const good = order[slot] === 0;
+      buttons[slot].mark(good); if (!good) buttons[order.indexOf(0)].mark(true);
+      if (navigator.vibrate) navigator.vibrate(good ? [10, 30, 10] : 30);
+      this.streak = good ? this.streak + 1 : 0;
+      this.time.delayedCall(900, () => feedback(good));
+    };
+    const feedback = (good) => {
+      qt.destroy(); buttons.forEach((b) => b.c.destroy());
+      const head = add(ui.text(this, W / 2, y0 + 70, good ? FTS.t('correct') : FTS.t('notQuite'), {style: {fontSize: '64px', fontStyle: 'bold', color: good ? '#2f6b2f' : '#8a3a1c', wordWrap: {width: 740}}}));
+      let yy = head.y + head.height + 30;
+      const go = () => this.closeModal(parts);
+      let harder = false;
+      if (good) {
+        this.steady = 3;
+        if (this.streak % 3 === 0 && this.lives < FTS.MAX_LIVES) { this.lives++; }
+        this.setLives();
+        const line = (txt, color) => { const t = add(ui.text(this, W / 2, yy, txt, {style: {fontFamily: FTS.FONT.body, fontSize: '38px', fontStyle: 'bold', color, wordWrap: {width: 720}}})); yy += t.height + 18; };
+        if (this.streak >= 2) line(FTS.t('streak', {n: this.streak}), '#8a4a14');
+        line(FTS.t('steadyMsg'), '#2f6b2f');
+        if (this.streak % 3 === 0 && this.streak > 0) line('★ ' + FTS.t('bonusTry'), '#8a4a14');
+        harder = this.streak >= 3 && this.level < 2 && !this.askedHarder;
+        if (harder) { this.askedHarder = true; line(FTS.t('harder'), '#4a2a10'); }
+        this.pipReact(1, true);
+      } else {
+        const lead = add(ui.text(this, W / 2, yy, FTS.t('bibleSays'), {style: {fontFamily: FTS.FONT.body, fontSize: '32px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 720}}}));
+        const v = add(ui.text(this, W / 2, lead.y + lead.height + 16, FTS.quoted(FTS.verseText(q.verses)), {style: {fontFamily: 'Georgia, serif', fontStyle: 'italic', fontSize: '38px', wordWrap: {width: 740}, lineSpacing: 8}}));
+        ui.fit(v, 330, 24);
+        add(ui.text(this, W / 2, v.y + v.height + 14, FTS.refLine(q.verses), {style: {fontFamily: FTS.FONT.body, fontSize: '30px', fontStyle: 'bold', color: '#8a4a14', wordWrap: {width: 720}}}));
+      }
+      { const texts = parts.filter((o) => o.type === 'Text' && o !== kick && o.depth === 92); const top = Math.min(...texts.map((o) => o.y)), bot = Math.max(...texts.map((o) => o.y + o.height));
+        const shift = Math.max(0, (pc.h * 0.56 - (bot - (y0 + 40))) / 2) - 10; texts.forEach((o) => { o.y += shift; }); }
+      if (harder) {
+        add(ui.plaque(this, W / 2 - 262, pc.top + pc.h + 150, FTS.t('yes'), () => { FTS.setLevel(this.level + 1); this.level = FTS.level; go(); }).setScale(0.96));
+        add(ui.plaque(this, W / 2 + 262, pc.top + pc.h + 150, FTS.t('stay'), go).setScale(0.96));
+      } else {
+        add(ui.plaque(this, W / 2, pc.top + pc.h + 150, FTS.t('continue'), go));
+      }
+    };
+    parts.forEach((o) => { o.setAlpha(0); this.tweens.add({targets: o, alpha: 1, duration: 220}); });
   }
 
   // ---------- the end ----------
@@ -219,16 +321,18 @@ class GameScene extends Phaser.Scene {
     this.over = true;
     if (this.held) { this.held.destroy(); this.held = null; }
     this.save.best = Math.max(this.save.best, Math.round(this.maxH)); FTS.store(this.save);
-    const W = FTS.W, ui = FTS.ui, found = this.save.stars.filter(Boolean).length;
+    const W = FTS.W, ui = FTS.ui, found = this.save.stars.filter(Boolean).length, m = FTS.STARS.length;
     this.add.rectangle(0, 0, W, FTS.H, 0x02030f, 0.62).setOrigin(0).setScrollFactor(0).setDepth(89).setInteractive();
-    const pc = ui.parchment(this, W / 2, 840, 0.95);
-    ui.text(this, W / 2, (pc.inner(0.215) + 80), 'The tower fell!', {style: {fontSize: '56px', fontStyle: 'bold', wordWrap: {width: 620}}});
-    ui.text(this, W / 2, (pc.inner(0.215) + 80) + 110, String(Math.round(this.maxH)), {style: {fontSize: '150px', fontStyle: 'bold', color: '#8a4a14'}});
-    ui.text(this, W / 2, (pc.inner(0.215) + 80) + 290, 'Height this time · Best ' + this.save.best, {style: {fontFamily: 'Inter, Arial', fontSize: '34px', wordWrap: {width: 620}}});
+    const pc = ui.parchment(this, W / 2, 840, 0.95), y0 = pc.inner(0.215) + 80;
+    const head = ui.text(this, W / 2, y0, FTS.t('towerFell'), {style: {fontSize: '56px', fontStyle: 'bold', wordWrap: {width: 620}}});
+    ui.fit(head, 130, 32);
+    ui.text(this, W / 2, y0 + 110, String(Math.round(this.maxH)), {style: {fontSize: '150px', fontStyle: 'bold', color: '#8a4a14'}});
+    ui.text(this, W / 2, y0 + 290, FTS.t('heightThisTime', {n: this.save.best}), {style: {fontFamily: FTS.FONT.body, fontSize: '34px', wordWrap: {width: 620}}});
     const next = this.save.stars.findIndex((x) => !x);
-    ui.text(this, W / 2, (pc.inner(0.215) + 80) + 360, found >= FTS.STARS.length ? 'You found all ' + found + ' stars!' : found + ' of ' + FTS.STARS.length + ' stars found.\nNext star at ' + FTS.STARS[Math.max(0, next)].h + '.', {style: {fontFamily: 'Inter, Arial', fontSize: '38px', wordWrap: {width: 620}}});
-    ui.plaque(this, W / 2, pc.top + pc.h + 120, 'Play again', () => this.scene.restart());
-    ui.plaque(this, W / 2, pc.top + pc.h + 320, 'Menu', () => this.scene.start('Menu'));
+    const msg = found >= m ? FTS.t('allStars', {n: found}) : FTS.t('starsFoundOver', {n: found, m}) + '\n' + FTS.t('nextStar', {h: FTS.STARS[Math.max(0, next)].h});
+    ui.text(this, W / 2, y0 + 360, msg, {style: {fontFamily: FTS.FONT.body, fontSize: '38px', wordWrap: {width: 620}}});
+    ui.plaque(this, W / 2, pc.top + pc.h + 120, FTS.t('playAgain'), () => this.scene.restart());
+    ui.plaque(this, W / 2, pc.top + pc.h + 320, FTS.t('menu'), () => this.scene.start('Menu'));
   }
 
   update(time, delta) {
@@ -242,12 +346,19 @@ class GameScene extends Phaser.Scene {
       if (b.sp.y > PLAT_Y + 200 && this.lives > 0) {
         b.sp.destroy(); this.bodies.splice(i, 1);
         this.lives--;
-        this.lTxt.setText('★'.repeat(Math.max(0, this.lives)) + '☆'.repeat(LIVES - Math.max(0, this.lives)));
+        this.setLives();
         this.cameras.main.shake(180, 0.004);
         this.pipReact(2, false);
         if (navigator.vibrate) navigator.vibrate(40);
         if (this.lives <= 0) { this.over = true; this.time.delayedCall(500, () => { this.over = false; this.gameOver(); }); return; }
       }
+    }
+
+    // a piece does not tumble in the air; once it has touched something it also loses its spin quickly
+    for (const b of this.bodies) {
+      if (!b.sp.body) continue;
+      if (!b.sp.getData('touched')) b.sp.setAngularVelocity(0);
+      else if (this.time.now - b.born < 2500) b.sp.setAngularVelocity(b.sp.body.angularVelocity * 0.9);
     }
 
     // height
@@ -269,7 +380,7 @@ class GameScene extends Phaser.Scene {
 
     // the held piece swings above the tower
     if (this.held) {
-      const speed = 1.15 + Math.min(1.1, this.maxH / 2200);
+      const speed = (0.62 + Math.min(0.5, this.maxH / 5000)) * (this.steady > 0 ? 0.65 : 1);   // radians of swing = speed * 2.1 per second
       const fr = this.held.frame, wide = (this.angle % 2 ? fr.height : fr.width);
       const amp = W / 2 - wide / 2 - 50;
       this.held.x = W / 2 + Math.sin(this.clock * speed * 2.1) * amp;
