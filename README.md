@@ -112,3 +112,20 @@ The domain is set up in the Cloudflare dashboard:
 - SSL/TLS → Edge Certificates → Always Use HTTPS is turned on
 
 To send extra response headers (such as `Strict-Transport-Security` or `X-Content-Type-Options: nosniff`), add a `src/_headers` file. Cloudflare applies it and doesn't publish it as a page.
+
+## Stack the Stable (the game, `/play/`)
+
+A small game for kids waiting after the walk: drop the pieces of the Christmas story (hay, a lamb, gifts, a manger…) and stack them up to the star. Held upright on a phone, one hand. Not linked from the site yet and `noindex`; share the address (or a QR code for it).
+
+- `src/play/index.html` (the page and its look), `src/play/stack.js` (the game), `src/play/matter.min.js` (the physics, Matter.js 0.20.0, MIT: `matter-LICENSE.txt`). After changing `stack.js`, change its `?v=` stamp in `index.html` so phones load the new file.
+- Everything is in `stack.js`: `TYPES` (the pieces and their verses, King James), `STARS` (the 8 heights to reach and the verse each unlocks, one for each scene), the feel (`engine.gravity.y`, the dropper's `speed`, the floor's width in `newEngine`, 3 lives).
+- What a phone remembers (best height, stars found) is in its own `localStorage` (`fts-stack`); nothing is sent anywhere.
+- To try it with the test hooks: `/play/?test` (adds `window.__stack`).
+
+### Stack the Stable, Phaser version (`/play2/`, in progress)
+
+The rebuild on Phaser 3.80.1 (from the CDN, like the Code Academy games) with real artwork. The first version in `src/play/` stays until the new one replaces it.
+
+- `src/play2/src/`: `data.js` (pieces, verses, stars, save), `scenes/` Boot, Menu, Game; physics is Phaser's built-in Matter (`?debug` draws the outlines, `?test` adds `window.__stack2`).
+- Art: `src/play2/assets/pieces.png` + `pieces.json` (the atlas) + `shapes.json` (physics outline for each piece). Built by `python3 tools/game-art/build-atlas.py pack SRC_DIR`, where SRC_DIR holds one trimmed PNG per frame (`hay_1.png`, `lamb_2.png` ...). `placeholder SRC_DIR` draws stand-in pieces. `tools/game-art/cut-sheets.py` cuts the Firefly sheets (in `~/Documents/followthestar-art/firefly`) into those PNGs: it needs a venv with numpy, scipy and pillow (`python3 -m venv ~/.fts-art-venv && ~/.fts-art-venv/bin/pip install numpy scipy pillow`), then `~/.fts-art-venv/bin/python tools/game-art/cut-sheets.py`, then `build-atlas.py pack /tmp/fts-cut` (the three gift frames are still stand-ins: copy them from a `placeholder` run into the folder first). Sizes are in the script and match the Firefly prompt sheet (canvas 1080 x 1920, 1 art pixel = 1 game pixel).
+

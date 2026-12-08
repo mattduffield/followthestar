@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<title>Stack the Stable | Follow the Star</title>
+	<meta name="robots" content="noindex">
+	<link rel="icon" href="/favicon.ico" type="image/x-icon">
+	<meta name="theme-color" content="#070b22">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Merienda:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html, body {margin:0; padding:0; background:#02040f; overscroll-behavior:none; -webkit-text-size-adjust:100%;}
+/* pinned to the edges, not sized with 100vh/100dvh (Safari on iPhone can keep a stale height after a turn) */
+#game {position:fixed; inset:0; overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;}
+#game canvas {display:block;}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<!-- Phaser 3 from the CDN, like the Code Academy games -->
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script src="src/data.js?v=20261208"></script>
+<script src="src/scenes/BootScene.js?v=20261208"></script>
+<script src="src/scenes/MenuScene.js?v=20261208"></script>
+<script src="src/scenes/GameScene.js?v=20261208"></script>
+<script src="src/main.js?v=20261208"></script>
+</body>
+</html>

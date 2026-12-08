@@ -1,0 +1,21 @@
+// BootScene: loads the pieces atlas and the physics outlines, waits for the fonts, then shows the menu.
+// Backgrounds that don't have art yet are drawn in code (see GameScene.drawBackdrop).
+class BootScene extends Phaser.Scene {
+  constructor() { super('Boot'); }
+
+  preload() {
+    const w = FTS.W;
+    const bar = this.add.rectangle(w / 2, FTS.H / 2, 0, 14, 0xffdb59);
+    this.load.on('progress', (p) => { bar.width = 560 * p; });
+    this.load.atlas('pieces', 'assets/pieces.png', 'assets/pieces.json');
+    this.load.json('shapes', 'assets/shapes.json');
+  }
+
+  create() {
+    const go = () => this.scene.start('Menu');
+    // the title and numbers use Merienda; wait for it so the first screen isn't in the wrong font
+    if (document.fonts && document.fonts.load) {
+      Promise.race([document.fonts.load('700 40px Merienda'), new Promise((r) => setTimeout(r, 1500))]).then(go, go);
+    } else go();
+  }
+}
