@@ -79,32 +79,42 @@ def hull(points):
         up.append(p)
     return lo[:-1] + up[:-1]
 
-def simplify(poly, n):
-    """Drop the corner that changes the shape least until n points are left."""
+def simplify(poly, n, keep=()):
+    """Drop the corner that changes the shape least until n points are left (never one in `keep`)."""
     poly = list(poly)
     def area(i):
         a, b, c = poly[i-1], poly[i], poly[(i+1) % len(poly)]
         return abs((b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1])) / 2
     while len(poly) > n:
-        poly.pop(min(range(len(poly)), key=area))
+        cand = [i for i in range(len(poly)) if tuple(poly[i]) not in keep]
+        if not cand: break
+        poly.pop(min(cand, key=area))
     return poly
 
 def outline(im):
+    """A convex outline with a FLAT bottom and a flat top: pieces that rest on a single low corner rock and slide, so the
+    bottom and top few percent of the picture are squared off between their leftmost and rightmost pixels."""
     a = im.getchannel('A').point(lambda v: 255 if v > 128 else 0)
     w, h = a.size
     px = a.load()
+    bb = a.getbbox(); y0, y1 = bb[1], bb[3]
+    if (bb[2] - bb[0]) > 4 * (y1 - y0):   # a long plank: its picture is a little slanted, but the outline is a plain rectangle
+        return [[bb[0], y0], [bb[2], y0], [bb[2], y1], [bb[0], y1]]
+    band = max(3, int(0.09 * (y1 - y0)))
+    def extent(rows):
+        xs = [x for y in rows for x in range(w) if px[x, y]]
+        return (min(xs), max(xs) + 1) if xs else None
+    bot = extent(range(y1 - band, y1)); top = extent(range(y0, y0 + band))
     pts = []
-    for y in range(0, h, 3):
+    for y in range(y0 + band, y1 - band, 3):
         xs = [x for x in range(w) if px[x, y]]
         if xs: pts += [(min(xs), y), (max(xs) + 1, y)]
     for x in range(0, w, 3):
-        ys = [y for y in range(h) if px[x, y]]
+        ys = [y for y in range(y0 + band, y1 - band) if px[x, y]]
         if ys: pts += [(x, min(ys)), (x, max(ys) + 1)]
-    # last row and column too, so the sampling step never trims the outline
-    for y in (h - 1,):
-        xs = [x for x in range(w) if px[x, y]]
-        if xs: pts += [(min(xs), y + 1), (max(xs) + 1, y + 1)]
-    return [[round(x, 1), round(y, 1)] for x, y in simplify(hull(pts), MAX_HULL)]
+    corners = [(bot[0], y1), (bot[1], y1), (top[0], y0), (top[1], y0)]
+    pts += corners
+    return [[round(x, 1), round(y, 1)] for x, y in simplify(hull(pts), MAX_HULL, keep=set(corners))]
 
 # ---------- packing ----------
 def extrude(im):

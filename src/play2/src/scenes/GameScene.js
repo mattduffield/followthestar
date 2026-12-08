@@ -65,6 +65,7 @@ class GameScene extends Phaser.Scene {
     this.pip = this.add.sprite(W / 2 + 390, PLAT_Y + 30, 'pip', 4).setOrigin(0.5, 240 / 256).setDepth(2).setFlipX(true);
     this.matter.add.rectangle(W / 2, PLAT_Y + 60, 560, 120, {isStatic: true, friction: 1, label: 'platform'});
 
+    this.guide = this.add.graphics().setDepth(9);   // the dotted line that shows where the held piece will land
     this.spawnHeld();
     this.camY = 0;
     this.setLives();
@@ -345,6 +346,8 @@ class GameScene extends Phaser.Scene {
       const b = this.bodies[i];
       if (b.sp.y > PLAT_Y + 200 && this.lives > 0) {
         b.sp.destroy(); this.bodies.splice(i, 1);
+        if (this.time.now - (this.lastLoss || -9999) < 2200) continue;   // a whole collapse costs one try, not one for every piece that falls
+        this.lastLoss = this.time.now;
         this.lives--;
         this.setLives();
         this.cameras.main.shake(180, 0.004);
@@ -358,7 +361,13 @@ class GameScene extends Phaser.Scene {
     for (const b of this.bodies) {
       if (!b.sp.body) continue;
       if (!b.sp.getData('touched')) b.sp.setAngularVelocity(0);
-      else if (this.time.now - b.born < 2500) b.sp.setAngularVelocity(b.sp.body.angularVelocity * 0.9);
+      else {
+        const bd = b.sp.body;
+        if (this.time.now - b.born < 2500) b.sp.setAngularVelocity(bd.angularVelocity * 0.9);
+        // a gentle push toward lying flat: a piece that is nearly square to the ground settles square, as a kid would nudge it
+        const near = Math.round(bd.angle / (Math.PI / 2)) * (Math.PI / 2), diff = near - bd.angle;
+        if (Math.abs(diff) < 0.3 && Math.abs(diff) > 0.01 && bd.speed < 2.5 && Math.abs(bd.angularVelocity) < 0.05) b.sp.setAngularVelocity(diff * 0.1);
+      }
     }
 
     // height
@@ -377,6 +386,17 @@ class GameScene extends Phaser.Scene {
     this.sky.set(this.skyP, this.camY);
     const dim = Math.round(255 - 95 * Phaser.Math.Clamp(this.skyP * 1.6, 0, 1));
     this.hills.forEach((h) => h.setTint(Phaser.Display.Color.GetColor(dim, dim, Math.min(255, dim + 20))));
+
+    // the landing guide: straight down from the held piece to whatever is under it
+    this.guide.clear();
+    if (this.held) {
+      const hx = this.held.x, hw = (this.angle % 2 ? this.held.height : this.held.width) / 2;
+      let floor = PLAT_Y;
+      for (const b of this.bodies) { const bb = b.sp.body && b.sp.body.bounds; if (bb && bb.max.x > hx - hw * 0.6 && bb.min.x < hx + hw * 0.6 && bb.min.y < floor && bb.min.y > this.held.y) floor = bb.min.y; }
+      const y0 = this.held.y + (this.angle % 2 ? this.held.width : this.held.height) / 2 + 8;
+      this.guide.lineStyle(5, 0xffdb59, 0.5);
+      for (let y = y0; y < floor - 6; y += 30) this.guide.lineBetween(hx, y, hx, Math.min(y + 16, floor - 6));
+    }
 
     // the held piece swings above the tower
     if (this.held) {

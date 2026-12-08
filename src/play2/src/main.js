@@ -7,6 +7,6 @@ new Phaser.Game({
   backgroundColor: '#070b22',
   scale: {mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH},
   input: {activePointers: 1},
-  physics: {default: 'matter', matter: {gravity: {y: 1.35}, enableSleeping: false, debug: new URLSearchParams(location.search).has('debug')}},
+  physics: {default: 'matter', matter: {gravity: {y: 1.35}, enableSleeping: true, debug: new URLSearchParams(location.search).has('debug')}},
   scene: [BootScene, MenuScene, GameScene]
 });
