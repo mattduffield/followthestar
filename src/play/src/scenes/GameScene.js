@@ -49,7 +49,7 @@ class GameScene extends Phaser.Scene {
     // a steadier simulation: more solving passes per step, so stacked pieces rest instead of creeping and sliding
     const eng = this.matter.world.engine;
     eng.positionIterations = 12; eng.velocityIterations = 8; eng.constraintIterations = 4;
-    this.matter.world.on('collisionstart', (ev) => ev.pairs.forEach((pr) => [pr.bodyA, pr.bodyB].forEach((bd) => { if (bd.gameObject && bd.gameObject.setData) { if (!bd.gameObject.getData('touched') && this.bodies.some((b) => b.sp === bd.gameObject)) FTS.sfx.land(ev.pairs[0] ? Math.abs(bd.velocity.y) : 3); bd.gameObject.setData('touched', true); } })));
+    this.matter.world.on('collisionstart', (ev) => ev.pairs.forEach((pr) => [pr.bodyA, pr.bodyB].forEach((bd) => { if (bd.gameObject && bd.gameObject.setData) { if (!bd.gameObject.getData('touched') && this.bodies.some((b) => b.sp === bd.gameObject)) FTS.sfx.land(ev.pairs[0] ? Math.abs(bd.velocity.y) : 3, bd.gameObject.frame && bd.gameObject.frame.name); bd.gameObject.setData('touched', true); } })));
     this.cameras.main.setBounds(-2000, -100000, 4000, 100000 + FTS.H + 600);
 
     this.sky = GameScene.makeSky(this);

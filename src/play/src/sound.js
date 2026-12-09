@@ -26,7 +26,7 @@
     } catch (e) { hush = null; }
   }
   function unlock() {
-    if (!S.on()) return; wakeMedia(); const c = ac(); if (!c) return;
+    if (!S.on()) return; wakeMedia(); const c = ac(); if (!c) return; loadAll();
     try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } catch (e) {}
   }
   ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, {passive: true, capture: true}));
@@ -63,4 +63,43 @@
   S.flip = () => tone(420, 0.05, {to: 520, type: 'square', vol: 0.05});
   S.match = () => arp([659, 988], 0.1, 'triangle', 0.16);
   S.win = () => arp([523, 659, 784, 659, 784, 1047], 0.12, 'triangle', 0.17);
+
+  // ---- recorded sounds (Kenney, CC0: see assets/sfx/LICENSE.txt); the made-up sounds above stay as the fallback ----
+  const F = Object.assign({}, S), bufs = {};
+  const NAMES = ['tap', 'rotate', 'drop', 'fall', 'good', 'bad', 'star', 'snap', 'flip', 'match', 'win']
+    .concat(['stone', 'beam', 'hay', 'lamb', 'gift', 'manger', 'lantern'].reduce((a, t) => a.concat([t + '0', t + '1']), []));
+  let loading = false;
+  function loadAll() {
+    if (loading) return; const c = ac(); if (!c) return; loading = true;
+    NAMES.forEach((n) => {
+      fetch('assets/sfx/' + n + '.mp3?v=1').then((r) => r.arrayBuffer())
+        .then((ab) => new Promise((ok, no) => { const p = c.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }))
+        .then((b) => { bufs[n] = b; }).catch(() => {});
+    });
+  }
+  // plays a recorded sound; false means it isn't loaded (yet), so the caller uses the made-up one
+  function play(n, vol, rate) {
+    if (!S.on()) return true; const c = ac(), b = bufs[n]; if (!c || !b) return false;
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = b; src.playbackRate.value = rate || 1; g.gain.value = vol; src.connect(g); g.connect(c.destination); src.start(); return true;
+  }
+  S.tap = () => play('tap', 0.5) || F.tap();
+  S.rotate = () => play('rotate', 0.5) || F.rotate();
+  S.drop = () => play('drop', 0.55) || F.drop();
+  // a piece landing sounds like what it is: heavy things land harder, lower and louder, light things softer and higher
+  S.land = (power, frame) => {
+    const type = String(frame || '').split('_')[0], t = FTS.TYPES && FTS.TYPES[type];
+    if (!t) return F.land(power);
+    const p = Math.min(1, power / 6), mass = Math.max(0, Math.min(1, (t.dens - 0.0009) / (0.0022 - 0.0009)));
+    const vol = (0.25 + 0.75 * p) * (0.4 + 0.6 * mass) * 0.9, rate = (1.3 - 0.55 * mass) * (0.97 + Math.random() * 0.06);
+    return play(type + (Math.random() < 0.5 ? 0 : 1), vol, rate) || F.land(power);
+  };
+  S.fall = () => play('fall', 0.7) || F.fall();
+  S.good = () => play('good', 0.7) || F.good();
+  S.bad = () => play('bad', 0.6) || F.bad();
+  S.star = () => play('star', 0.8) || F.star();
+  S.snap = () => play('snap', 0.8) || F.snap();
+  S.flip = () => play('flip', 0.6) || F.flip();
+  S.match = () => play('match', 0.7) || F.match();
+  S.win = () => play('win', 0.8) || F.win();
 })();
