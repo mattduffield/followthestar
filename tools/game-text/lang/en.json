@@ -24,6 +24,7 @@
   "language": "Language",
   "starsFound": "Stars found: {n} of {m} · Best height {h}",
   "height": "HEIGHT",
+  "next": "NEXT",
   "best": "Best {n}",
   "tries": "TRIES",
   "steady": "Steady ×{n}",

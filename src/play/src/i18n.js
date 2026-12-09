@@ -51,11 +51,31 @@
   // ---- the voice (the phone's own speech: no downloads, works in all four languages where the phone has a voice) ----
   FTS.voiceOn = function () { const v = FTS.get('fts-voice', null); return v === null ? FTS.level === 0 : !!v; };
   FTS.setVoice = function (on) { FTS.set('fts-voice', !!on); if (!on) FTS.stopSpeak(); };
-  FTS.canSpeak = function () { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); };
-  FTS.stopSpeak = function () { try { if (FTS.canSpeak()) window.speechSynthesis.cancel(); } catch (e) {} };
+  // Recorded voice (English): every line the game says has a small audio clip, which plays even when the phone is on silent
+  // (the phone's own speech can be muted there). Any line without a clip falls back to the phone's speech.
+  FTS.clips = null; let clipTok = 0, clipNow = null;
+  try { fetch('assets/voice/en/index.json?v=1').then((r) => r.json()).then((j) => { FTS.clips = j; }).catch(() => {}); } catch (e) {}
+  const hasClips = (lines) => FTS.lang === 'en' && FTS.clips && [].concat(lines).every((t) => FTS.clips[String(t)]);
+  FTS.canSpeak = function () { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance) || (FTS.lang === 'en' && !!FTS.clips); };
+  FTS.stopSpeak = function () {
+    clipTok++; try { if (clipNow) clipNow.pause(); } catch (e) {} clipNow = null;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  };
+  function playClips(lines) {
+    const mine = ++clipTok, urls = [].concat(lines).map((t) => 'assets/voice/en/' + FTS.clips[String(t)] + '.mp3?v=1'); let i = 0;
+    try { if (clipNow) clipNow.pause(); } catch (e) {}
+    const next = () => {
+      if (mine !== clipTok || i >= urls.length) return;
+      const a = new Audio(urls[i++]); clipNow = a; a.onended = next; a.onerror = next;
+      const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+    };
+    next();
+  }
   // says the lines in order; force = even when the voice is switched off (the Listen button)
   FTS.speak = function (lines, force) {
     if (!FTS.canSpeak() || (!force && !FTS.voiceOn())) return;
+    if (hasClips(lines)) { playClips(lines); return; }
+    if (!window.speechSynthesis) return;
     try {
       const synth = window.speechSynthesis; synth.cancel(); try { synth.resume(); } catch (e) {}
       // (a line started in the same instant as cancel() is dropped by some browsers, so the new speech starts a moment later)

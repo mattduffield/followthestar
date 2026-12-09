@@ -1,9 +1,11 @@
 // PuzzleScene: drag the pieces of one of the eight verse pictures into place. The level sets the number of pieces
-// (4, 9, 16, 25); finishing the picture opens its verse. Pieces snap into place when they are close.
+// (4, 9, 16, 25) it STARTS with; every picture finished makes the next one harder (up to 25), so it grows with the player.
+// Finishing the picture opens its verse. Pieces snap into place when they are close.
 class PuzzleScene extends Phaser.Scene {
   constructor() { super('Puzzle'); }
 
   init(data) {
+    this.rung = data && data.rung !== undefined ? data.rung : FTS.level;      // how big the grid is: 0 = 2x2 ... 3 = 5x5
     const done = FTS.get('fts-puzzles', []);
     let pool = [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => done.indexOf(i) < 0);
     if (!pool.length) pool = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -19,7 +21,7 @@ class PuzzleScene extends Phaser.Scene {
     GameScene.makeSky(this).set(0.25, 0);
     this.add.image(W / 2, H, 'hillsFar').setOrigin(0.5, 1).setDepth(-50);
     ui.backButton(this, () => this.scene.start('Hub'));
-    const [cols, rows] = [[2, 2], [3, 3], [4, 4], [5, 5]][FTS.level];
+    const [cols, rows] = [[2, 2], [3, 3], [4, 4], [5, 5]][Math.min(3, this.rung)];
     const cs = 720 / cols, bx = (W - 720) / 2, by = 330;
     this.total = cols * rows; this.locked = 0;
     this.add.text(W / 2 + 40, 110, FTS.t('puzzleHint'), {fontFamily: F.body, fontSize: '34px', color: '#e8e6ff', align: 'center', wordWrap: {width: 760}}).setOrigin(0.5);
@@ -81,7 +83,7 @@ class PuzzleScene extends Phaser.Scene {
       this.tweens.add({targets: s, x: W / 2 + Math.cos(a) * d, y: 700 + Math.sin(a) * d, angle: 360, alpha: 0, duration: 1100, ease: 'Cubic.out', onComplete: () => s.destroy()});
     }
     this.time.delayedCall(1200, () => {
-      FTS.ui.verseCard(this, this.pic, FTS.t('nextPicture'), (parts) => { parts.forEach((o) => o.destroy()); this.lastPic = this.pic; this.scene.restart({next: true}); });
+      FTS.ui.verseCard(this, this.pic, FTS.t('nextPicture'), (parts) => { parts.forEach((o) => o.destroy()); this.lastPic = this.pic; this.scene.restart({next: true, rung: Math.min(3, this.rung + 1)}); });
     });
   }
 }

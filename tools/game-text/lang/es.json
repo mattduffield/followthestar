@@ -25,6 +25,7 @@
   "language": "Idioma",
   "starsFound": "Estrellas halladas: {n} de {m} · Mejor altura {h}",
   "height": "ALTURA",
+  "next": "SIGUIENTE",
   "best": "Mejor {n}",
   "tries": "INTENTOS",
   "steady": "Pulso firme ×{n}",

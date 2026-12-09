@@ -1,14 +1,16 @@
 // MemoryScene: flip two cards at a time and find the matching pictures. The level sets the number of cards
-// (6, 12, 16, 20). Each match names the scene (and says it, if the voice is on).
+// it STARTS with (6, 12, 16, 20); every game won makes the next one bigger (6, 8, 12, 16, 20 cards). Each match names the scene (and says it, if the voice is on).
 class MemoryScene extends Phaser.Scene {
   constructor() { super('Memory'); }
+
+  init(data) { this.rung = data && data.rung !== undefined ? data.rung : [0, 2, 3, 4][FTS.level]; }     // 0..4 = 6, 8, 12, 16, 20 cards
 
   create() {
     const W = FTS.W, H = FTS.H, F = FTS.FONT, ui = FTS.ui;
     GameScene.makeSky(this).set(0.25, 0);
     this.add.image(W / 2, H, 'hillsFar').setOrigin(0.5, 1).setDepth(-50);
     ui.backButton(this, () => this.scene.start('Hub'));
-    const [cols, rows] = [[3, 2], [4, 3], [4, 4], [5, 4]][FTS.level];
+    const [cols, rows] = [[3, 2], [4, 2], [4, 3], [4, 4], [5, 4]][Math.min(4, this.rung)];
     const pairs = cols * rows / 2;
     this.moves = 0; this.found = 0; this.first = null; this.busy = false; this.pairs = pairs;
     this.add.text(W / 2 + 40, 110, FTS.t('memoryHint'), {fontFamily: F.body, fontSize: '34px', color: '#e8e6ff', align: 'center', wordWrap: {width: 760}}).setOrigin(0.5);
@@ -76,7 +78,7 @@ class MemoryScene extends Phaser.Scene {
   }
 
   win() {
-    const W = FTS.W, ui = FTS.ui, key = 'fts-mem-' + FTS.level, best = FTS.get(key, 0);
+    const W = FTS.W, ui = FTS.ui, key = 'fts-mem-r' + this.rung, best = FTS.get(key, 0);
     if (!best || this.moves < best) FTS.set(key, this.moves);
     const bestNow = Math.min(best || 1e9, this.moves);
     FTS.sfx.win(); FTS.speak(FTS.t('memoryDone'));
@@ -85,7 +87,7 @@ class MemoryScene extends Phaser.Scene {
     const head = ui.text(this, W / 2, y0, FTS.t('memoryDone'), {style: {fontSize: '54px', fontStyle: 'bold', wordWrap: {width: 620}}}); ui.fit(head, 150, 30);
     ui.text(this, W / 2, y0 + 170, String(this.moves), {style: {fontSize: '150px', fontStyle: 'bold', color: '#8a4a14'}});
     ui.text(this, W / 2, y0 + 350, FTS.t('moves', {n: this.moves}) + ' · ' + FTS.t('best', {n: bestNow}), {style: {fontFamily: FTS.FONT.body, fontSize: '34px', wordWrap: {width: 620}}});
-    ui.plaque(this, W / 2, pc.top + pc.h + 120, FTS.t('playAgain'), () => this.scene.restart());
+    ui.plaque(this, W / 2, pc.top + pc.h + 120, FTS.t('playAgain'), () => this.scene.restart({rung: Math.min(4, this.rung + 1)}));
     ui.plaque(this, W / 2, pc.top + pc.h + 320, FTS.t('menu'), () => this.scene.start('Hub'));
   }
 }

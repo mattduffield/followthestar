@@ -135,6 +135,9 @@ class GameScene extends Phaser.Scene {
     fix(this.add.text(48, 38, FTS.t('height'), f(26, '#f4d18b', 'bold', F.body)));
     this.hTxt = fix(this.add.text(48, 66, '0', f(116, '#ffe680'))); this.hTxt.setStroke('#2a1a00', 8);
     this.bTxt = fix(this.add.text(48, 206, FTS.t('best', {n: this.save.best}), f(34, '#e6e8ff', 'normal', F.body)));
+    panel(368, 20, 284, 150);                                       // the next piece
+    fix(this.add.text(510, 34, FTS.t('next'), f(24, '#f4d18b', 'bold', F.body))).setOrigin(0.5, 0);
+    this.nextImg = fix(this.add.image(510, 108, 'pieces', 'hay_1')).setVisible(false);
     this.triesPanel = panel(W - 20 - 400, 20, 400, 216);
     this.triesLabel = fix(this.add.text(W - 48, 38, FTS.t('tries'), f(26, '#f4d18b', 'bold', F.body))).setOrigin(1, 0);
     this.lTxt = fix(this.add.text(W - 48, 72, '', f(76, '#ffe680', 'bold', F.body))).setOrigin(1, 0);
@@ -161,11 +164,24 @@ class GameScene extends Phaser.Scene {
     return keys[0];
   }
 
+  // rolls the next piece ahead of time, so the player can see what is coming and plan where to put this one
+  rollPiece() {
+    const type = this.pickType(), variant = 1 + Math.floor(Math.random() * FTS.TYPES[type].frames);
+    return {type, variant, frame: type + '_' + variant};
+  }
+
+  showNext() {
+    if (!this.nextImg) return;
+    const f = this.textures.getFrame('pieces', this.nextPick.frame), k = Math.min(1, 230 / f.width, 96 / f.height);
+    this.nextImg.setFrame(this.nextPick.frame).setScale(k).setVisible(true);
+  }
+
   spawnHeld() {
     if (this.over) return;
-    this.type = this.pickType();
-    this.variant = 1 + Math.floor(Math.random() * FTS.TYPES[this.type].frames);
-    this.frame = this.type + '_' + this.variant;
+    if (!this.nextPick) this.nextPick = this.rollPiece();
+    const pk = this.nextPick; this.nextPick = this.rollPiece();
+    this.type = pk.type; this.variant = pk.variant; this.frame = pk.frame;
+    this.showNext();
     this.angle = 0; this.turns = 0;
     this.held = this.add.image(this.dragMode && this.lastX ? this.lastX : FTS.W / 2, this.holdY(), 'pieces', this.frame).setDepth(10);
     const t = FTS.TYPES[this.type], L = FTS.L;
