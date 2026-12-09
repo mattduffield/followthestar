@@ -56,6 +56,8 @@ class GameScene extends Phaser.Scene {
     this.skyP = 0;
     this.drawPlatform();
     this.buildHud();
+    FTS.ui.backButton(this, () => { FTS.stopSpeak(); this.scene.start('Hub'); }, 80, 350);   // a way out to the main menu
+    FTS.ui.soundButton(this, 215, 350);
     this.starMark = this.add.container(W / 2, 0).setDepth(5);
     this.drawStarMarker();
 

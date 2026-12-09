@@ -57,14 +57,17 @@
   FTS.speak = function (lines, force) {
     if (!FTS.canSpeak() || (!force && !FTS.voiceOn())) return;
     try {
-      const synth = window.speechSynthesis; synth.cancel();
-      const loc = FTS.L.locale, code = FTS.lang, voices = synth.getVoices() || [];
-      const voice = voices.find((v) => v.lang.replace('_', '-').toLowerCase() === loc.toLowerCase()) || voices.find((v) => v.lang.toLowerCase().indexOf(code) === 0);
-      [].concat(lines).forEach((t) => {
-        const u = new SpeechSynthesisUtterance(String(t).replace(/____/g, ' ... ').replace(/[\u201c\u201d\u00ab\u00bb\u201e]/g, '').replace(/\s*\u00b7\s*/g, '. '));
-        u.lang = loc; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.05;
-        synth.speak(u);
-      });
+      const synth = window.speechSynthesis; synth.cancel(); try { synth.resume(); } catch (e) {}
+      // (a line started in the same instant as cancel() is dropped by some browsers, so the new speech starts a moment later)
+      setTimeout(() => {
+        const loc = FTS.L.locale, code = FTS.lang, voices = synth.getVoices() || [];
+        const voice = voices.find((v) => v.lang.replace('_', '-').toLowerCase() === loc.toLowerCase()) || voices.find((v) => v.lang.toLowerCase().indexOf(code) === 0);
+        [].concat(lines).forEach((t) => {
+          const u = new SpeechSynthesisUtterance(String(t).replace(/____/g, ' ... ').replace(/[\u201c\u201d\u00ab\u00bb\u201e]/g, '').replace(/\s*\u00b7\s*/g, '. '));
+          u.lang = loc; if (voice) u.voice = voice; u.rate = 0.88; u.pitch = 1.05;
+          synth.speak(u);
+        });
+      }, 80);
     } catch (e) {}
   };
   FTS.setLang(FTS.pickLang(), false);

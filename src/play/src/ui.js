@@ -106,6 +106,22 @@ FTS.ui = {
     c.setInteractive({useHandCursor: true}); c.on('pointerdown', fn);
     return c;
   },
+  // a round sound on/off button (a note, crossed out when off) for use during a game; flips the sound effects in place
+  soundButton(scene, x, y) {
+    const g = scene.add.graphics();
+    const c = scene.add.container(x, y, [g]).setSize(120, 120).setScrollFactor(0).setDepth(80);
+    const draw = () => {
+      const on = FTS.sfx.on(); g.clear();
+      g.fillStyle(0x070b22, 0.75).fillCircle(0, 0, 58); g.lineStyle(6, 0xffdb59, on ? 1 : 0.55).strokeCircle(0, 0, 58);
+      const a = on ? 1 : 0.5;
+      g.fillStyle(0xfff5dc, a).fillCircle(-9, 14, 11).fillRect(2, -24, 5, 40).fillRect(2, -24, 18, 7);
+      if (!on) { g.lineStyle(8, 0xff8a7a, 1).beginPath().moveTo(-34, -34).lineTo(34, 34).strokePath(); }
+    };
+    draw();
+    c.setInteractive({useHandCursor: true});
+    c.on('pointerdown', () => { const on = FTS.sfx.on(); FTS.sfx.set(!on); if (!on) FTS.sfx.good(); draw(); });
+    return c;
+  },
   // the parchment card for star i: the picture, the name, the verse and its reference, a Listen button and a plaque; returns the parts
   verseCard(scene, i, label, onClose) {
     const W = FTS.W, ui = FTS.ui, L = FTS.L, st = FTS.STARS[i];
