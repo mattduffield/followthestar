@@ -37,7 +37,8 @@ class PuzzleScene extends Phaser.Scene {
     const snap = cs * (FTS.level === 0 ? 0.6 : 0.42);
     // the loose pieces sit in neat slots under the board, in a shuffled order, each a little off-centre
     const trayTop = by + 720 + 70, trayH = H - 70 - trayTop, step = cs + 8;
-    const tcols = Math.max(1, Math.floor((W - 40) / step)), trows = Math.max(1, Math.floor(trayH / step));
+    const tcols = Math.max(1, Math.floor((W - 40) / step)), trows = Math.max(Math.ceil(this.total / tcols), Math.floor(trayH / step));
+    const ystep = Math.min(step, trayH / trows);   // always a slot for every piece: squeeze the rows a little if the tray is short
     const slots = Phaser.Utils.Array.Shuffle(Array.from({length: tcols * trows}, (_, i) => i));
     const tw = tcols * step;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -45,7 +46,7 @@ class PuzzleScene extends Phaser.Scene {
       if (!tex.has(name)) tex.add(name, 0, c * cs, r * cs, cs, cs);
       const tx = bx + c * cs + cs / 2, ty = by + r * cs + cs / 2;
       const slot = slots[r * cols + c] % (tcols * trows);
-      const x = (W - tw) / 2 + (slot % tcols) * step + step / 2 + Phaser.Math.Between(-4, 4), y = trayTop + Math.floor(slot / tcols) * step + step / 2 + Phaser.Math.Between(-4, 4);
+      const x = (W - tw) / 2 + (slot % tcols) * step + step / 2 + Phaser.Math.Between(-4, 4), y = trayTop + Math.floor(slot / tcols) * ystep + ystep / 2 + Phaser.Math.Between(-4, 4);
       const p = this.add.image(x, y, this.key, name).setDepth(5).setInteractive({draggable: true, useHandCursor: true});
       p.setData({tx, ty});
       // a thin edge so a piece can be seen on the picture
