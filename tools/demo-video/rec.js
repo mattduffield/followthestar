@@ -8,7 +8,7 @@ const name = process.argv[2] || 'games';
 const BASE = process.env.BASE || 'http://localhost:8765';
 const dir = path.join(os.homedir(), 'Movies/FollowTheStar-demo', name);
 const lj = path.join(dir, 'lines.json');
-const DUR = fs.existsSync(lj) && !Array.isArray(JSON.parse(fs.readFileSync(lj))) ? JSON.parse(fs.readFileSync(lj)).dur : null;
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const CURSOR = `(() => { const add = () => { if (document.getElementById('__c')) return;
@@ -18,21 +18,18 @@ const CURSOR = `(() => { const add = () => { if (document.getElementById('__c'))
   const st = document.createElement('style'); st.textContent = '@keyframes __r{from{transform:scale(.4);opacity:.9}to{transform:scale(2.6);opacity:0}}'; document.head.appendChild(st);
   const mv = (e) => { c.style.opacity = 1; c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; c.style.transform = e.buttons ? 'scale(.8)' : 'scale(1)'; };
   addEventListener('mousemove', mv, true);
-  addEventListener('mousedown', (e) => { mv(e); const r = document.createElement('div'); r.style.cssText = 'position:fixed;left:' + e.clientX + 'px;top:' + e.clientY + 'px;width:60px;height:60px;margin:-30px;border-radius:50%;border:4px solid #ffdb59;pointer-events:none;z-index:99998;animation:__r .6s ease-out forwards'; document.documentElement.appendChild(r); setTimeout(() => r.remove(), 700); }, true);
   }; if (document.readyState === 'loading') addEventListener('DOMContentLoaded', add); else add(); })();`;
 
 (async () => {
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-zero-copy'] });   // on the graphics chip (Metal): smooth frames
   const vdir = fs.mkdtempSync(path.join(os.tmpdir(), 'ftsvid-'));
-  const ctx = await browser.newContext({ viewport: { width: 540, height: 960 }, recordVideo: { dir: vdir, size: { width: 540, height: 960 } } });
+  const ctx = await browser.newContext({ viewport: { width: 468, height: 832 }, recordVideo: { dir: vdir, size: { width: 468, height: 832 } } });
   await ctx.addInitScript({ content: CURSOR });
-  await ctx.addInitScript({ content: `if (!sessionStorage.getItem('__init')) { sessionStorage.setItem('__init','1'); localStorage.setItem('fts-lang','en'); localStorage.setItem('fts-level2','1'); localStorage.setItem('fts-voice','0'); localStorage.setItem('fts-sound','0'); localStorage.removeItem('fts-stack2'); localStorage.removeItem('fts-seen-0'); localStorage.removeItem('fts-seen-1'); localStorage.removeItem('fts-puzzles'); }` });
-  // the puzzle pieces' soft edge (a GPU glow) is far too heavy for the software renderer used to record: leave it out of the take only
-  await ctx.route(/PuzzleScene\.js/, async (route) => { const r = await route.fetch(); let b = await r.text(); b = b.replace(/p\.postFX && p\.postFX\.addGlow\([^;]*;/, ''); await route.fulfill({ response: r, body: b }); });
+  await ctx.addInitScript({ content: `if (!sessionStorage.getItem('__init')) { sessionStorage.setItem('__init','1'); localStorage.setItem('fts-lang','en'); localStorage.setItem('fts-level2','1'); localStorage.setItem('fts-sound','0'); localStorage.removeItem('fts-stack2'); localStorage.removeItem('fts-seen-0'); localStorage.removeItem('fts-seen-1'); localStorage.removeItem('fts-puzzles'); }` });
   const p = await ctx.newPage(); p.setDefaultTimeout(15000);
-  const t0 = Date.now(), beats = [];
+  const t0 = Date.now(), beats = [], fx = [];
   const now = () => (Date.now() - t0) / 1000;
-  const mx = (x) => x / 2, my = (y) => y / 2;          // game units (1080x1920) -> window pixels
+  const K = 468 / 1080, mx = (x) => x * K, my = (y) => y * K;          // game units (1080x1920) -> window pixels
   const move = async (x, y, steps = 18) => { await p.mouse.move(mx(x), my(y), { steps }); };
   const tap = async (x, y) => { await move(x, y); await sleep(250); await p.mouse.down(); await sleep(90); await p.mouse.up(); await sleep(350); };
   const drag = async (x0, y0, x1, y1) => { await move(x0, y0, 12); await p.mouse.down(); await sleep(120); await move(x1, y1, 24); await sleep(200); await p.mouse.up(); };
@@ -41,10 +38,7 @@ const CURSOR = `(() => { const add = () => { if (document.getElementById('__c'))
   const beat = async (i, act) => {
     console.log('beat', i, now().toFixed(1));
     const start = now(); beats.push(start);
-    const need = DUR ? DUR[i] + 0.5 : 5;
     await act();
-    const left = need - (now() - start);
-    if (left > 0) await sleep(left * 1000);
   };
   const waitFor = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(fn)) return true; await sleep(150); } return false; };
   const pieceDrop = async (dx) => {           // the held piece: press near the middle, drag to x, let go
@@ -67,97 +61,103 @@ const CURSOR = `(() => { const add = () => { if (document.getElementById('__c'))
   await p.goto(BASE + '/play/?test&lang=en');
   await waitFor(() => window.Phaser && window.FTS && document.querySelector('canvas'), 15000); await sleep(1800);
 
-  // 0  Hello and welcome
-  await beat(0, async () => { await sleep(300); });
-  // 1  While you wait, play a game: the three games
-  await beat(1, async () => { await move(540, 525, 30); await sleep(600); await move(540, 855, 30); await sleep(600); await move(540, 1185, 30); });
-  // a question (answer cards on screen): when a star card comes first, read it for a moment and carry on stacking
-  const untilQuestion = async (drops) => {
+  // back to the games menu without reloading the page (a reload shows a black loading frame): stop whatever scene is running and start the hub
+  const hub = async () => { await ev(() => { const gm = (window.__stack2 || window.__puzzle || window.__memory).game; gm.scene.getScenes(true).forEach((sc) => gm.scene.stop(sc.scene.key)); gm.scene.start('Hub'); }); await sleep(1200); };
+  const cont = async () => { await tap(540, 1725); await sleep(500); };
+  const untilQuestion = async (drops) => {   // keep stacking until the answer cards are up (a star card that comes first is read, then closed)
     for (let k = 0; k < 14; k++) {
       const st = await ev(() => { const s = window.__stack2; if (!s) return 'none'; if (!s.modal) return 'play'; return s.children.list.some((o) => o.input && o.depth === 92 && o.type === 'Container') ? 'question' : 'card'; });
       if (st === 'question') return true;
-      if (st === 'card') { await sleep(2500); await tap(540, 1725); await sleep(800); continue; }
+      if (st === 'card') { await sleep(2000); await tap(540, 1725); await sleep(600); continue; }
       await pieceDrop(drops[k % drops.length]);
     }
     return false;
   };
-  // 2  Stack the Stable: open it, start, drag pieces
-  await beat(2, async () => {
-    await tap(540, 525); await sleep(900);
-    await tap(580, 1640); await sleep(1500);
-    await pieceDrop(0); await pieceDrop(-60);
-  });
-  await ev(() => { window.__sh = Phaser.Utils.Array.Shuffle; Phaser.Utils.Array.Shuffle = (a) => a; });
-  await untilQuestion([40, 0, 30, -30, 20]);                // the stacking goes on quietly until the question comes up
-  // 3  A Bible question
-  await beat(3, async () => {
-    await sleep(1800);
-    const pos = await ev(() => { const cs = window.__stack2.children.list.filter((o) => o.input && o.depth === 92 && o.type === 'Container'); cs.sort((a, b) => a.y - b.y || a.x - b.x); return cs.length ? { x: cs[0].x, y: cs[0].y } : null; });
-    if (pos) await tap(pos.x, pos.y);
+  const answerAt = (which) => ev((w) => { const cs = window.__stack2.children.list.filter((o) => o.input && o.depth === 92 && o.type === 'Container'); cs.sort((a, b) => a.y - b.y || a.x - b.x); const c = w === 'first' ? cs[0] : cs[cs.length - 1]; return c ? { x: c.x, y: c.y } : null; }, which);
+  const shuffleOff = () => ev(() => { window.__sh = Phaser.Utils.Array.Shuffle; Phaser.Utils.Array.Shuffle = (a) => a; });
+  const shuffleOn = () => ev(() => { Phaser.Utils.Array.Shuffle = window.__sh; });
+
+  // 0  Hello and welcome
+  await beat(0, async () => { await sleep(2600); });
+  // 1  While you wait, play a game: the three games
+  await beat(1, async () => { await sleep(600); await move(540, 525, 30); await sleep(1000); await move(540, 855, 30); await sleep(1000); await move(540, 1185, 30); await sleep(800); });
+  // 2  Pick a game: Stack the Stable, its menu and Start
+  await beat(2, async () => { await tap(540, 525); await sleep(900); await tap(580, 1640); await sleep(1500); });
+  // 3  Drag a piece, let go
+  await beat(3, async () => { await pieceDrop(0); await pieceDrop(-60); });
+  // 4  keep stacking until the question comes up (the right answer is made the first card, the wrong one the last)
+  await shuffleOff();
+  await beat(4, async () => { await untilQuestion([40, 0, 30, -30, 20]); });
+  // 5  answer wrong on purpose: "Not quite" and the verse
+  await beat(5, async () => {
+    await sleep(1500);
+    const pos = await answerAt('last'); if (pos) await tap(pos.x, pos.y);
     await sleep(2500);
+    await p.screenshot({ path: '/tmp/rec-a.png' });
+    await cont(); await sleep(500);
   });
-  await ev(() => { Phaser.Utils.Array.Shuffle = window.__sh; });
-  const cont = async () => { await tap(540, 1725); await sleep(700); };
-  // 4  reach a star: the verse card (the star is awarded by the game's own routine; the card is what a player gets)
-  await beat(4, async () => {
-    await cont();                                   // Continue after "Correct!"
-    await sleep(300);
-    await ev(() => { const s = window.__stack2; s.reachStar(s.nextStar()); });
-    await sleep(4500);
+  await shuffleOn();
+  // 6  reach a star: the verse card (awarded by the game's own routine; the card is what a player gets)
+  await beat(6, async () => {
+    await sleep(1200);                              // the game may already have opened a star card: then that one is the one shown
+    await ev(() => { const s = window.__stack2; if (!s.modal) s.reachStar(s.nextStar()); });
+    await sleep(3500);
     await p.screenshot({ path: '/tmp/rec-b.png' });
     await cont(); await sleep(400);
   });
-  const hub = async () => { await p.goto(BASE + '/play/?test&lang=en'); await waitFor(() => window.Phaser && window.FTS && document.querySelector('canvas'), 15000); await sleep(1500); };
-  // 5  Little Lamb: pictures and a voice
-  await beat(5, async () => {
+  // 7  Little Lamb: pictures and a voice (the stacking up to the question runs under this line)
+  await beat(7, async () => {
     await hub();
-    await tap(160, 1494); await sleep(700);         // Little Lamb
+    await sleep(1500);
+    await tap(160, 1494); await sleep(1200);         // Little Lamb (the hub then says Voice: on)
     await tap(540, 525); await sleep(900);
     await tap(580, 1640); await sleep(1500);
-    await ev(() => { window.__sh = Phaser.Utils.Array.Shuffle; Phaser.Utils.Array.Shuffle = (a) => a; });
+    await shuffleOff();
     for (let i = 0; i < 5; i++) await pieceDrop([0, 30, -40, 20, 0][i]);
-    await waitFor(() => window.__stack2 && window.__stack2.modal, 12000); await sleep(2500);
-    const pos = await ev(() => { const cs = window.__stack2.children.list.filter((o) => o.input && o.depth === 92 && o.type === 'Container'); cs.sort((a, b) => a.y - b.y || a.x - b.x); return cs.length ? { x: cs[0].x, y: cs[0].y } : null; });
-    await p.screenshot({ path: '/tmp/rec-c.png' });
+    await waitFor(() => window.__stack2 && window.__stack2.modal, 12000); await sleep(600);
+  });
+  // 8  the question is read out loud: it shows for the length of the reading, then the right picture is tapped
+  await beat(8, async () => {
+    const q = await ev(() => { const s = window.__stack2; return s.children.list.filter((o) => o.type === 'Text' && o.depth >= 89 && o.text && o.text.length > 12).map((o) => o.text).join(' '); });
+    fx.push({ t: now(), text: q.replace(/\s+/g, ' ').trim() });
+    await sleep(5200);
+    const pos = await answerAt('first'); await p.screenshot({ path: '/tmp/rec-c.png' });
+    await sleep(5500);
     if (pos) await tap(pos.x, pos.y);
     await sleep(2500);
-    await ev(() => { Phaser.Utils.Array.Shuffle = window.__sh; });
+    await shuffleOn();
     await p.screenshot({ path: '/tmp/rec-d.png' });
   });
-  // 6  Picture Puzzle
-  await beat(6, async () => {
+  // 9  Picture Puzzle
+  await beat(9, async () => {
     await hub(); await tap(540, 855); await sleep(1500);
-    await p.screenshot({ path: '/tmp/rec-e.png' });
     const pcs = await ev(() => window.__puzzle.children.list.filter((o) => o.input && o.input.draggable).map((o) => ({ x: o.x, y: o.y, tx: o.getData('tx'), ty: o.getData('ty') })));
     pcs.sort((a, b) => a.ty - b.ty || a.tx - b.tx);
-    for (const pc of pcs) { console.log('piece', JSON.stringify(pc)); await drag(pc.x, pc.y, pc.tx, pc.ty); await sleep(700); }
+    for (const pc of pcs) { await drag(pc.x, pc.y, pc.tx, pc.ty); await sleep(600); }
     await sleep(1500);
     await p.screenshot({ path: '/tmp/rec-f.png' });
   });
-  // 7  Memory Match
-  await beat(7, async () => {
-    await sleep(1500);
+  // 10  Memory Match
+  await beat(10, async () => {
+    await sleep(1200);
     await hub(); await tap(540, 1185); await sleep(1500);
     const cards = await ev(() => window.__memory.cards.map((c) => ({ x: c.c.x, y: c.c.y, f: JSON.stringify(c.face) })));
-    const seen = new Set();
-    // one wrong try first, then the pairs
     const faces = [...new Set(cards.map((c) => c.f))];
     const a = cards.find((c) => c.f === faces[0]), b = cards.find((c) => c.f === faces[1]);
-    await tap(a.x, a.y); await sleep(500); await tap(b.x, b.y); await sleep(1800);
-    for (const f of faces) { const pair = cards.filter((c) => c.f === f); await tap(pair[0].x, pair[0].y); await sleep(450); await tap(pair[1].x, pair[1].y); await sleep(1500); }
+    await tap(a.x, a.y); await sleep(400); await tap(b.x, b.y); await sleep(1500);     // one miss first, then the pairs
+    for (const f of faces) { const pair = cards.filter((c) => c.f === f); await tap(pair[0].x, pair[0].y); await sleep(350); await tap(pair[1].x, pair[1].y); await sleep(1200); }
     await p.screenshot({ path: '/tmp/rec-g.png' });
   });
-  // 8  levels and languages
-  await beat(8, async () => {
-    await sleep(2500);
+  // 11  levels and languages
+  await beat(11, async () => {
+    await sleep(1500);
     await hub();
-    for (const x of [415, 668, 921, 160]) { await tap(x, 1494); await sleep(900); }
-    await tap(200, 1830); await sleep(500);
+    for (const x of [415, 668, 921, 160]) { await tap(x, 1494); await sleep(700); }
   });
-  // 9  scan the code (the QR card is added when composing)
-  await beat(9, async () => { await sleep(500); });
+  // 12  scan the code (the QR card is added when composing)
+  await beat(12, async () => { await sleep(4000); });
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'beats.json'), JSON.stringify(beats));
+  fs.writeFileSync(path.join(dir, 'beats.json'), JSON.stringify(beats)); fs.writeFileSync(path.join(dir, 'fx.json'), JSON.stringify(fx));
   await p.screenshot({ path: '/tmp/rec-last.png' });
   await ctx.close();
   const v = fs.readdirSync(vdir).find((f) => f.endsWith('.webm'));
