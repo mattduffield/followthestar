@@ -72,7 +72,7 @@
   function loadAll() {
     if (loading) return; const c = ac(); if (!c) return; loading = true;
     NAMES.forEach((n) => {
-      fetch('assets/sfx/' + n + '.mp3?v=1').then((r) => r.arrayBuffer())
+      fetch('assets/sfx/' + n + '.mp3?v=2').then((r) => r.arrayBuffer())
         .then((ab) => new Promise((ok, no) => { const p = c.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }))
         .then((b) => { bufs[n] = b; }).catch(() => {});
     });
