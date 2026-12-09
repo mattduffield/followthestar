@@ -9,11 +9,18 @@
   function ac() {
     if (!AC) return null;
     if (!ctx) { try { ctx = new AC(); } catch (e) { return null; } }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }   // ('suspended', or 'interrupted' on an iPhone)
     return ctx;
   }
-  // a phone only lets sound start after a touch: wake the audio on the first one
-  window.addEventListener('pointerdown', () => { if (S.on()) ac(); }, {passive: true});
+  // An iPhone mutes web audio when the side switch is on silent unless the page says it is playing media (iOS 17+),
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  // and it only lets sound start from the END of a touch (touchend / click), not from the moment of touching (pointerdown).
+  // So wake the audio on every kind of gesture, with a silent blip, until it is running.
+  function unlock() {
+    if (!S.on()) return; const c = ac(); if (!c) return;
+    try { const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } catch (e) {}
+  }
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, {passive: true, capture: true}));
 
   // one note: freq slides to freq2 over dur seconds; at = delay
   function tone(freq, dur, o = {}) {
