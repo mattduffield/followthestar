@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Turns the recorded game lines into the small files the game plays: src/play/assets/voice/en/<name>.mp3 and index.json
-({"the spoken text": "<name>"}). Run after voice-en.py."""
-import json, os, hashlib, subprocess
-src = os.path.expanduser("~/Movies/FollowTheStar-demo/game-voice")
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "play", "assets", "voice", "en")
+({"the spoken text": "<name>"}). Run after gemini_batch.py game-<lang> (argument: en|es|ru|uk, default en)."""
+import json, os, sys, hashlib, subprocess
+LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
+src = os.path.expanduser("~/Movies/FollowTheStar-demo/game-voice" + ("" if LANG == "en" else "-" + LANG))
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "play", "assets", "voice", LANG)
 os.makedirs(out, exist_ok=True)
 for f in os.listdir(out):
     os.remove(os.path.join(out, f))

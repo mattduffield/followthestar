@@ -19,6 +19,7 @@
     if (remember) FTS.set('fts-lang', code);
     document.documentElement.lang = code;
     document.title = FTS.L.ui.title + ' | Follow the Star';
+    if (typeof loadClips === 'function') loadClips();
   };
 
   // a line of interface text, with {n} {m} {h} filled in
@@ -51,18 +52,19 @@
   // ---- the voice (the phone's own speech: no downloads, works in all four languages where the phone has a voice) ----
   FTS.voiceOn = function () { const v = FTS.get('fts-voice', null); return v === null ? FTS.level === 0 : !!v; };
   FTS.setVoice = function (on) { FTS.set('fts-voice', !!on); if (!on) FTS.stopSpeak(); };
-  // Recorded voice (English): every line the game says has a small audio clip, which plays even when the phone is on silent
+  // Recorded voice (all four languages): every line the game says has a small audio clip, which plays even when the phone is on silent
   // (the phone's own speech can be muted there). Any line without a clip falls back to the phone's speech.
-  FTS.clips = null; let clipTok = 0, clipNow = null;
-  try { fetch('assets/voice/en/index.json?v=2').then((r) => r.json()).then((j) => { FTS.clips = j; }).catch(() => {}); } catch (e) {}
-  const hasClips = (lines) => FTS.lang === 'en' && FTS.clips && [].concat(lines).every((t) => FTS.clips[String(t)]);
-  FTS.canSpeak = function () { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance) || (FTS.lang === 'en' && !!FTS.clips); };
+  FTS.clips = null; let clipTok = 0, clipNow = null, clipLang = null;
+  const loadClips = () => { if (clipLang === FTS.lang) return; clipLang = FTS.lang; FTS.clips = null; const l = clipLang;
+    try { fetch('assets/voice/' + l + '/index.json?v=3').then((r) => r.json()).then((j) => { if (clipLang === l) FTS.clips = j; }).catch(() => {}); } catch (e) {} };
+  const hasClips = (lines) => FTS.clips && [].concat(lines).every((t) => FTS.clips[String(t)]);
+  FTS.canSpeak = function () { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance) || !!FTS.clips; };
   FTS.stopSpeak = function () {
     clipTok++; try { if (clipNow) clipNow.pause(); } catch (e) {} clipNow = null;
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   };
   function playClips(lines) {
-    const mine = ++clipTok, urls = [].concat(lines).map((t) => 'assets/voice/en/' + FTS.clips[String(t)] + '.mp3?v=2'); let i = 0;
+    const mine = ++clipTok, urls = [].concat(lines).map((t) => 'assets/voice/' + FTS.lang + '/' + FTS.clips[String(t)] + '.mp3?v=3'); let i = 0;
     try { if (clipNow) clipNow.pause(); } catch (e) {}
     const next = () => {
       if (mine !== clipTok || i >= urls.length) return;

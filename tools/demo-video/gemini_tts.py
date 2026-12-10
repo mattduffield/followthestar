@@ -29,18 +29,19 @@ def speak(text, voice="Puck", out="out.wav", style=STYLE, tries=3):
     raise RuntimeError(err)
 
 WHISPER = os.path.expanduser("~/.local/bin/whisper-cli"); WMODEL = os.path.expanduser("~/.local/share/whisper/ggml-base.en.bin")
-def heard(wav):
+def heard(wav, lang="en"):
     import subprocess
     subprocess.run(["ffmpeg","-loglevel","error","-y","-i",wav,"-ar","16000","-ac","1","/tmp/_gw.wav"],check=True)
-    return subprocess.run([WHISPER,"-m",WMODEL,"-f","/tmp/_gw.wav","-nt"],capture_output=True,text=True).stdout.strip()
-def norm(t): return re.findall(r"[a-z0-9']+", t.lower())
-def speak_checked(text, voice, out, tries=4):
+    m = WMODEL if lang == "en" else os.path.expanduser("~/.local/share/whisper/ggml-small.bin")
+    return subprocess.run([WHISPER,"-m",m,"-l",lang,"-f","/tmp/_gw.wav","-nt"],capture_output=True,text=True).stdout.strip()
+def norm(t): return re.findall(r"[\w']+", t.lower().replace('\u2019',"'"))
+def speak_checked(text, voice, out, tries=4, lang="en"):
     """speak, then Whisper-check: reject spoken style words or a big word mismatch; keep best take."""
     best=None; ok=False
     for i in range(tries):
         try: speak(text, voice, out, tries=2)
         except Exception: continue
-        h=norm(heard(out)); w=norm(text)
+        h=norm(heard(out, lang)); w=norm(text)
         leak = "style" in h and "style" not in w
         miss = len(set(w)-set(h))/max(1,len(set(w)))
         if not leak and miss<=0.25 and len(h)<=len(w)+3: return out

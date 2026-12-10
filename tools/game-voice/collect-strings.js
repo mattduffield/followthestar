@@ -1,8 +1,9 @@
 const path=require('path'),os=require('os'),fs=require('fs');
 const { chromium } = require(path.join(os.homedir(),'Documents/_dev/node-playwright/node_modules/playwright'));
-(async()=>{const b=await chromium.launch();const c=await b.newContext();await c.addInitScript("localStorage.setItem('fts-lang','en')");
+const LANG=process.argv[2]||'en';
+(async()=>{const b=await chromium.launch();const c=await b.newContext();await c.addInitScript("localStorage.setItem('fts-lang','"+LANG+"')");
 const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto('http://localhost:8765/play/?test&lang=en');await p.waitForTimeout(3000);
+await p.goto('http://localhost:8765/play/?test&lang='+LANG);await p.waitForTimeout(3000);
 const out=await p.evaluate(()=>{
  const S=new Set(),L=FTS.L,t=FTS.t;
  ['great','correct','notQuite','bibleSays','tryAgain','harder','memoryDone'].forEach(k=>S.add(t(k)));
@@ -13,5 +14,5 @@ const out=await p.evaluate(()=>{
  Object.values(L.pieces).forEach(x=>S.add(x));
  return [...S].filter(x=>x&&String(x).trim());
 });
-fs.writeFileSync('/tmp/en-strings.json',JSON.stringify(out,null,0));console.log(out.length,'strings; longest',Math.max(...out.map(s=>s.length)),'chars; total',out.reduce((a,s)=>a+s.length,0));
+fs.writeFileSync('/tmp/'+LANG+'-strings.json',JSON.stringify(out,null,0));console.log(out.length,'strings; longest',Math.max(...out.map(s=>s.length)),'chars; total',out.reduce((a,s)=>a+s.length,0));
 console.log(out.slice(0,5), out.filter(s=>/Luke|Matthew/.test(s)&&s.length<20).slice(0,3));await b.close()})();
