@@ -54,7 +54,7 @@
   // Recorded voice (English): every line the game says has a small audio clip, which plays even when the phone is on silent
   // (the phone's own speech can be muted there). Any line without a clip falls back to the phone's speech.
   FTS.clips = null; let clipTok = 0, clipNow = null;
-  try { fetch('assets/voice/en/index.json?v=1').then((r) => r.json()).then((j) => { FTS.clips = j; }).catch(() => {}); } catch (e) {}
+  try { fetch('assets/voice/en/index.json?v=2').then((r) => r.json()).then((j) => { FTS.clips = j; }).catch(() => {}); } catch (e) {}
   const hasClips = (lines) => FTS.lang === 'en' && FTS.clips && [].concat(lines).every((t) => FTS.clips[String(t)]);
   FTS.canSpeak = function () { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance) || (FTS.lang === 'en' && !!FTS.clips); };
   FTS.stopSpeak = function () {
@@ -62,7 +62,7 @@
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   };
   function playClips(lines) {
-    const mine = ++clipTok, urls = [].concat(lines).map((t) => 'assets/voice/en/' + FTS.clips[String(t)] + '.mp3?v=1'); let i = 0;
+    const mine = ++clipTok, urls = [].concat(lines).map((t) => 'assets/voice/en/' + FTS.clips[String(t)] + '.mp3?v=2'); let i = 0;
     try { if (clipNow) clipNow.pause(); } catch (e) {}
     const next = () => {
       if (mine !== clipTok || i >= urls.length) return;

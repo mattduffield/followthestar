@@ -32,12 +32,9 @@ fxat = {}                                  # beat index -> (wav, seconds): the g
 for k, f_ in enumerate(FX):
     idx = min(range(n), key=lambda b: abs(BEATS[b] - f_["t"]))
     wav = f"{D}/fx{k}.wav"
-    if not os.path.exists(wav):                       # voiced once in the same Chatterbox stock voice as the narration (tts.py), then reused
+    if not os.path.exists(wav):                       # voiced once in the same Gemini Zephyr voice as the narration (gemini_tts.py), then reused
         txt = re.sub(r"^Bible question\s*·\s*(Little Lamb|Shepherd|Priest|Wise Man)\s*", "", f_["text"])
-        json.dump([txt], open(f"/tmp/fx{k}.json", "w"))
-        os.makedirs(f"/tmp/fxo{k}", exist_ok=True)
-        subprocess.run([os.path.expanduser("~/chatterbox-venv/bin/python"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "tts.py"), "stock", f"/tmp/fx{k}.json", f"/tmp/fxo{k}", "0.65", "0.4"], check=True)
-        os.replace(f"/tmp/fxo{k}/00.wav", wav)
+        import gemini_tts; gemini_tts.speak_checked(txt, "Zephyr", wav)
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wav]))
     fxat[idx] = (wav, dur, k)
 pre = [fxat[i][1] + 0.9 if i in fxat else 0.0 for i in range(n)]
@@ -130,7 +127,7 @@ for i, (wav, dur, k) in fxat.items():                 # the question read aloud,
 mus = 2 + 2 * n
 NOMUSIC = len(sys.argv) > 2 and sys.argv[2] == "nomusic"   # default: a steady quiet music bed (no ducking, so it never swells)
 fc.append("".join(auds) + f"amix=inputs={len(auds)}:normalize=0,aformat=sample_rates=44100:channel_layouts=stereo,apad=whole_dur={end:.1f}[vox]")
-fc.append(f"[{mus}:a]atrim=0:{end:.1f},volume={0 if NOMUSIC else 0.06},afade=t=out:st={end - 3:.1f}:d=3[mus]")
+fc.append(f"[{mus}:a]atrim=0:{end:.1f},volume={0 if NOMUSIC else 0.10},afade=t=out:st={end - 3:.1f}:d=3[mus]")
 fc.append("[vox][mus]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5,apad=pad_dur=2[aout]")
 out = f"{D}/../FollowTheStar-{name}-demo{'-nomusic' if NOMUSIC else ''}.mp4"
 cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", f"[{cur}]", "-map", "[aout]",
